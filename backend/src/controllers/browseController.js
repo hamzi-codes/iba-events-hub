@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const { Organisation, Venue, Setting, Event, User } = require('../models');
 const { CATEGORIES } = require('../models/Organisation');
 const { ApiError } = require('../middleware/errorHandler');
+const { followedSet } = require('./followsController');
 const { EVENT_POPULATE, serializeEvent } = require('../utils/serializers');
 const { loadActiveCategories } = require('../services/eventCategories');
 const {
@@ -55,6 +56,7 @@ async function listOrganisations(req, res) {
     { $group: { _id: '$organisationId', n: { $sum: 1 } } },
   ]);
   const byOrg = new Map(counts.map((c) => [String(c._id), c.n]));
+  const followed = await followedSet(req.user._id, ids);
 
   res.json(
     orgs.map((o) => ({
@@ -62,6 +64,7 @@ async function listOrganisations(req, res) {
       name: o.name,
       category: o.category,
       upcomingCount: byOrg.get(String(o._id)) || 0,
+      isFollowing: followed.has(String(o._id)),
     }))
   );
 }
@@ -78,6 +81,7 @@ async function getOrganisation(req, res) {
     category: org.category,
     description: org.description,
     isActive: org.isActive,
+    isFollowing: (await followedSet(req.user._id, [org._id])).has(String(org._id)),
   };
 
   // Organisers, approvers and admins also get the approver names (screen 12, "Goes to ...").
