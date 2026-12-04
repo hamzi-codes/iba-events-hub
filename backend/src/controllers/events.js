@@ -6,51 +6,13 @@ const { ApiError, asyncHandler } = require('../middleware/errorHandler');
 const { hasAffiliation, affiliatedOrgIds } = require('../middleware/roles');
 const { validateEventInput } = require('../services/eventRules');
 const { findConflict, conflictMessage, withVenueLock } = require('../services/conflict');
+const { EVENT_POPULATE, serializeEvent } = require('../utils/serializers');
 
 const VALIDATION_MESSAGE = 'Some details need fixing. Check the highlighted fields and try again.';
 
-const POPULATE = [
-  { path: 'organisationId', select: 'name category' },
-  { path: 'venueId', select: 'name capacity' },
-  { path: 'createdBy', select: 'fullName' },
-];
+// Event JSON comes from the one shared serializer (utils/serializers.js, C-05).
 
-// ---------- response helpers (Danial can reuse serializeEvent and historyFor) ----------
-
-// The Event object from Section 6.1. The event must be populated.
-function serializeEvent(e, history) {
-  const org = e.organisationId;
-  const venue = e.venueId;
-  const creator = e.createdBy;
-  const out = {
-    id: e.id,
-    organisationId: org ? org.id : null,
-    organisationName: org ? org.name : null,
-    category: org ? org.category : null,
-    title: e.title,
-    description: e.description,
-    eventType: e.eventType,
-    startAt: e.startAt.toISOString(),
-    endAt: e.endAt.toISOString(),
-    isOnline: e.isOnline,
-    venue: venue ? { id: venue.id, name: venue.name, capacity: venue.capacity } : null,
-    capacity: e.capacity,
-    registrationRequired: e.registrationRequired,
-    attendanceEnabled: e.attendanceEnabled,
-    speakerName: e.speakerName,
-    speakerDesignation: e.speakerDesignation,
-    presenterName: e.presenterName,
-    thesisTitle: e.thesisTitle,
-    supervisorName: e.supervisorName,
-    status: e.status,
-    cancelledAfterApproval: e.cancelledAfterApproval,
-    cancellationReason: e.cancellationReason,
-    createdBy: creator ? { id: creator.id, fullName: creator.fullName } : null,
-    createdAt: e.createdAt.toISOString(),
-  };
-  if (history) out.history = history;
-  return out;
-}
+// ---------- response helpers ----------
 
 // History entries from Section 6.1, oldest first
 async function historyFor(eventId) {
@@ -69,7 +31,7 @@ async function historyFor(eventId) {
 
 // A single event with its history, for organiser responses
 async function respond(event) {
-  await event.populate(POPULATE);
+  await event.populate(EVENT_POPULATE);
   return serializeEvent(event, await historyFor(event._id));
 }
 
@@ -173,7 +135,7 @@ const myEvents = asyncHandler(async (req, res) => {
   const filter = { organisationId: { $in: affiliatedOrgIds(req.user, 'organiser') } };
   if (req.query.status) filter.status = req.query.status;
 
-  const events = await Event.find(filter).sort({ createdAt: -1 }).populate(POPULATE);
+  const events = await Event.find(filter).sort({ createdAt: -1 }).populate(EVENT_POPULATE);
   res.json({ total: events.length, events: events.map((e) => serializeEvent(e)) });
 });
 
