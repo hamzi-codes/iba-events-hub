@@ -8,7 +8,8 @@ const { validateEventInput } = require('../services/eventRules');
 const { findConflict, findEarlierClaim, conflictMessage, withVenueLock } = require('../services/conflict');
 const { notifyApproversNewSubmission, notifyEventCancelled } = require('../services/notify');
 const { EVENT_POPULATE, serializeEvent } = require('../utils/serializers');
-const { loadActiveCategories, categoriesOnEdit } = require('../services/eventCategories');
+const { loadActiveCategories, categoriesOnEdit, validateEventCategories } = require('../services/eventCategories');
+const { SPEAKER_TYPES } = require('../services/eventRules');
 
 const VALIDATION_MESSAGE = 'Some details need fixing. Check the highlighted fields and try again.';
 
@@ -311,6 +312,50 @@ const deleteDraft = asyncHandler(async (req, res) => {
   res.status(204).send();
 });
 
+// PATCH /events/:id/details  (SB2-33, SUB-09, Could): small corrections to an APPROVED event.
+// Only the fields that are sent change. Date, venue and capacity cannot change here.
+const updateDetails = asyncHandler(async (req, res) => {
+  const event = await ownEvent(req.user, req.params.id);
+  if (event.status !== 'APPROVED') throw invalidStatus('Only approved events can be corrected this way.');
+
+  const body = req.body || {};
+  const fields = {};
+  const set = {};
+  const clean = (v) => (typeof v === 'string' ? v.trim() : null);
+
+  if (body.description !== undefined) {
+    const v = clean(body.description);
+    if (!v) fields.description = 'Enter a description.';
+    else if (v.length > 2000) fields.description = 'The description can be at most 2000 characters.';
+    else set.description = v;
+  }
+  if (SPEAKER_TYPES.includes(event.eventType)) {
+    for (const [key, message] of [['speakerName', 'Enter the speaker name.'], ['speakerDesignation', 'Enter the speaker designation.']]) {
+      if (body[key] === undefined) continue;
+      const v = clean(body[key]);
+      if (!v) fields[key] = message;
+      else if (v.length > 150) fields[key] = 'This can be at most 150 characters.';
+      else set[key] = v;
+    }
+  }
+  if (body.eventCategories !== undefined) {
+    const active = await loadActiveCategories();
+    const result = validateEventCategories(body.eventCategories, active);
+    if (result.error) fields.eventCategories = result.error;
+    else set.eventCategories = categoriesOnEdit(event.eventCategories, result.keys, active);
+  }
+  throwIfFields(fields);
+  if (!Object.keys(set).length) {
+    throw new ApiError(400, 'VALIDATION_ERROR', VALIDATION_MESSAGE, {
+      description: 'Send description, speakerName, speakerDesignation or eventCategories.',
+    });
+  }
+
+  const saved = await Event.findOneAndUpdate({ _id: event._id, status: 'APPROVED' }, { $set: set }, { new: true });
+  if (!saved) throw invalidStatus('Only approved events can be corrected this way.');
+  res.json(await respond(saved));
+});
+
 // POST /events/:id/cancel  (FR-SUB-10)
 const cancelEvent = asyncHandler(async (req, res) => {
   const event = await ownEvent(req.user, req.params.id);
@@ -355,6 +400,7 @@ module.exports = {
   resubmitEvent,
   submitDraft,
   deleteDraft,
+  updateDetails,
   cancelEvent,
   serializeEvent,
   historyFor,

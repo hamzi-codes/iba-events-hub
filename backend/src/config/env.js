@@ -31,6 +31,8 @@ module.exports = {
     pass: process.env.SMTP_PASS,
     from: process.env.EMAIL_FROM,
   },
+  // Secret for the scheduled call POST /jobs/pending-reminders (header x-jobs-secret). Empty means the call is always refused.
+  jobsSecret: process.env.JOBS_SECRET,
   seedAdminEmail: process.env.SEED_ADMIN_EMAIL,
   seedPassword: process.env.SEED_PASSWORD,
 };

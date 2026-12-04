@@ -67,6 +67,15 @@ router.put('/events/:id', ...organiser, eventRules, validate, controller.updateE
 router.post('/events/:id/resubmit', ...organiser, controller.resubmitEvent);
 router.post('/events/:id/submit', ...organiser, controller.submitDraft);
 router.delete('/events/:id', ...organiser, controller.deleteDraft);
+router.patch(
+  '/events/:id/details',
+  ...organiser,
+  body(['description', 'speakerName', 'speakerDesignation'])
+    .optional({ nullable: true })
+    .custom(isText).withMessage('This must be plain text.'),
+  validate,
+  controller.updateDetails
+);
 router.post('/events/:id/cancel', ...organiser, cancelRules, validate, controller.cancelEvent);
 
 module.exports = router;
