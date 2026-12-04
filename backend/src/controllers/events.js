@@ -7,6 +7,7 @@ const { hasAffiliation, affiliatedOrgIds } = require('../middleware/roles');
 const { validateEventInput } = require('../services/eventRules');
 const { findConflict, conflictMessage, withVenueLock } = require('../services/conflict');
 const { EVENT_POPULATE, serializeEvent } = require('../utils/serializers');
+const { loadActiveCategories, categoriesOnEdit } = require('../services/eventCategories');
 
 const VALIDATION_MESSAGE = 'Some details need fixing. Check the highlighted fields and try again.';
 
@@ -32,7 +33,7 @@ async function historyFor(eventId) {
 // A single event with its history, for organiser responses
 async function respond(event) {
   await event.populate(EVENT_POPULATE);
-  return serializeEvent(event, await historyFor(event._id));
+  return serializeEvent(event, await historyFor(event._id), await loadActiveCategories());
 }
 
 // ---------- guards ----------
@@ -136,7 +137,8 @@ const myEvents = asyncHandler(async (req, res) => {
   if (req.query.status) filter.status = req.query.status;
 
   const events = await Event.find(filter).sort({ createdAt: -1 }).populate(EVENT_POPULATE);
-  res.json({ total: events.length, events: events.map((e) => serializeEvent(e)) });
+  const categories = await loadActiveCategories();
+  res.json({ total: events.length, events: events.map((e) => serializeEvent(e, undefined, categories)) });
 });
 
 // PUT /events/:id  (FR-SUB-08): only after changes were requested
@@ -149,6 +151,10 @@ const updateEvent = asyncHandler(async (req, res) => {
   const organisation = await Organisation.findById(event.organisationId); // the organisation cannot change
   const { fields, data } = await validateEventInput(req.body, organisation);
   throwIfFields(fields);
+  if (data.eventCategories !== undefined) {
+    // Keep hidden (removed) keys unless the organiser changed the categories they can see
+    data.eventCategories = categoriesOnEdit(event.eventCategories, data.eventCategories, await loadActiveCategories());
+  }
 
   const updated = await withVenueLock(data.venueId, async () => {
     const clash = await findConflict({
