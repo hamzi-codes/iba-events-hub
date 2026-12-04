@@ -20,7 +20,7 @@ const eventRules = [
   ])
     .optional({ nullable: true })
     .custom(isText).withMessage('This must be plain text.'),
-  body(['isOnline', 'registrationRequired', 'attendanceEnabled'])
+  body(['isOnline', 'registrationRequired', 'attendanceEnabled', 'saveAsDraft'])
     .optional({ nullable: true })
     .custom((v) => typeof v === 'boolean').withMessage('Choose yes or no.'),
   body('capacity')
@@ -65,6 +65,8 @@ router.post('/events', ...organiser, eventRules, validate, controller.createEven
 router.get('/my/events', ...organiser, statusRule, validate, controller.myEvents);
 router.put('/events/:id', ...organiser, eventRules, validate, controller.updateEvent);
 router.post('/events/:id/resubmit', ...organiser, controller.resubmitEvent);
+router.post('/events/:id/submit', ...organiser, controller.submitDraft);
+router.delete('/events/:id', ...organiser, controller.deleteDraft);
 router.post('/events/:id/cancel', ...organiser, cancelRules, validate, controller.cancelEvent);
 
 module.exports = router;

@@ -51,4 +51,27 @@ async function withVenueLock(venueId, fn) {
   }
 }
 
-module.exports = { findConflict, conflictMessage, withVenueLock, BLOCKING_STATUSES };
+// Venue lock fix (D26, doc 6.12). The in-memory lock above only protects one server.
+// On Vercel two requests can run on different instances, so after an event has been
+// saved with slotClaimedAt = now we look for an overlapping event at the same venue
+// that claimed the slot EARLIER (a tie goes to the smaller _id). If there is one, the
+// caller undoes its own change and answers VENUE_CONFLICT. The older claim wins.
+// Sprint 1 events have no slotClaimedAt and count as the oldest.
+async function findEarlierClaim(event) {
+  if (!event.venueId) return null;
+  const mine = event.slotClaimedAt || new Date();
+  return Event.findOne({
+    _id: { $ne: event._id },
+    venueId: event.venueId,
+    status: { $in: BLOCKING_STATUSES },
+    startAt: { $lt: event.endAt },
+    endAt: { $gt: event.startAt },
+    $or: [
+      { slotClaimedAt: null },
+      { slotClaimedAt: { $lt: mine } },
+      { slotClaimedAt: mine, _id: { $lt: event._id } },
+    ],
+  }).populate('organisationId', 'name');
+}
+
+module.exports = { findConflict, findEarlierClaim, conflictMessage, withVenueLock, BLOCKING_STATUSES };
