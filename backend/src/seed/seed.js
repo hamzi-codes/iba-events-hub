@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const env = require('../config/env');
 const { User, Organisation, Venue, Setting, Event, EventHistory } = require('../models');
+const { SEED_CATEGORIES } = require('../services/eventCategories');
 
 const args = process.argv.slice(2);
 const RESET = args.includes('--reset');
@@ -108,6 +109,23 @@ async function seedSettings() {
     { $setOnInsert: { allowedEmailDomains: DOMAINS, eventTypes: EVENT_TYPES } },
     { upsert: true }
   );
+  // C-10: $setOnInsert never adds a new field to settings that already exist, so
+  // add the event categories separately. Only when the field is missing or empty,
+  // so a re-run never duplicates categories or undoes an admin's renames.
+  const res = await Setting.updateOne(
+    { $or: [{ eventCategories: { $exists: false } }, { eventCategories: { $size: 0 } }] },
+    { $set: { eventCategories: SEED_CATEGORIES } }
+  );
+  if (res.modifiedCount) console.log(`Event categories added to settings: ${SEED_CATEGORIES.length}`);
+}
+
+// A removed (inactive) category that stays on one past sample event, so the
+// "removed categories are hidden" rule can be tested.
+async function seedRemovedCategory() {
+  await Setting.updateOne(
+    { 'eventCategories.key': { $ne: 'robotics' } },
+    { $push: { eventCategories: { key: 'robotics', name: 'Robotics', isActive: false } } }
+  );
 }
 
 async function seedVenues() {
@@ -180,6 +198,7 @@ async function seedSampleEvents(orgs, venues, users) {
   const defs = [
     {
       title: 'AI in Industry: Panel Talk',
+      eventCategories: ['tech', 'career'],
       org: 'Data Science Society', by: dss, eventType: 'Guest Speaker Session',
       start: pkt(5, 17), end: pkt(5, 19), venue: 'Auditorium 1', capacity: 120, registrationRequired: true,
       speakerName: 'Dr. Ayesha Raza', speakerDesignation: 'CTO, XYZ',
@@ -189,6 +208,7 @@ async function seedSampleEvents(orgs, venues, users) {
     },
     {
       title: 'Startup Pitch Night',
+      eventCategories: ['business', 'career'],
       org: 'Entrepreneurship Society', by: multi, eventType: 'Flagship Event',
       start: pkt(8, 18), end: pkt(8, 21), venue: 'Lawn', capacity: 400, registrationRequired: false,
       description: 'Student teams pitch their startup ideas to a panel of founders.',
@@ -197,6 +217,7 @@ async function seedSampleEvents(orgs, venues, users) {
     },
     {
       title: 'Python for Data Analysis Workshop',
+      eventCategories: ['tech'],
       org: 'Data Science Society', by: dss, eventType: 'Workshop',
       start: pkt(4, 14), end: pkt(4, 16), venue: 'Lab 3', capacity: 35, registrationRequired: true,
       description: 'A hands-on workshop on pandas and plotting.',
@@ -209,6 +230,7 @@ async function seedSampleEvents(orgs, venues, users) {
     },
     {
       title: 'Data Hackathon Briefing',
+      eventCategories: ['tech', 'robotics'],
       org: 'Data Science Society', by: dss, eventType: 'Session',
       start: pkt(-10, 15), end: pkt(-10, 16), venue: 'Room B-12', capacity: 100, registrationRequired: false,
       description: 'Briefing for all hackathon participants (past event for testing the Past tab).',
@@ -217,6 +239,7 @@ async function seedSampleEvents(orgs, venues, users) {
     },
     {
       title: 'Networking Mixer',
+      eventCategories: ['business', 'social-impact'],
       org: 'Entrepreneurship Society', by: multi, eventType: 'Session',
       start: pkt(6, 17), end: pkt(6, 19), venue: 'Room B-12', capacity: 80, registrationRequired: false,
       description: 'An informal evening to meet alumni founders.',
@@ -228,6 +251,7 @@ async function seedSampleEvents(orgs, venues, users) {
     },
     {
       title: 'MS Thesis Defence: Graph Neural Networks',
+      eventCategories: ['academic'],
       org: 'SMCS', by: smcs, eventType: 'Thesis Defence',
       start: pkt(3, 11), end: pkt(3, 12), venue: 'Seminar Room 2', capacity: 30, registrationRequired: false,
       presenterName: 'Hira Khan', thesisTitle: 'Graph Neural Networks for Fraud Detection', supervisorName: 'Dr. Imran Ali',
@@ -237,6 +261,7 @@ async function seedSampleEvents(orgs, venues, users) {
     },
     {
       title: 'Faculty Talk: Research Trends in AI',
+      // no eventCategories on purpose: the untagged case (shows only under All)
       org: 'SMCS', by: smcs, eventType: 'Faculty Talk',
       start: pkt(7, 15), end: pkt(7, 16, 30), venue: null, isOnline: true, capacity: 150, registrationRequired: true,
       speakerName: 'Dr. Sana Malik', speakerDesignation: 'Associate Professor, SMCS',
@@ -246,6 +271,7 @@ async function seedSampleEvents(orgs, venues, users) {
     },
     {
       title: 'Career Skills Workshop',
+      eventCategories: ['career'],
       org: 'CEDIR', by: cedir, eventType: 'Workshop',
       start: pkt(9, 10), end: pkt(9, 12), venue: 'Room B-12', capacity: 60, registrationRequired: true,
       description: 'CV writing and interview basics.',
@@ -255,12 +281,38 @@ async function seedSampleEvents(orgs, venues, users) {
         step('PENDING', 'CHANGES_REQUESTED', head, 'approver', 'Please add the trainer name to the description and confirm the capacity.'),
       ],
     },
+    {
+      title: 'Book Launch: Voices of Karachi',
+      org: 'CEDIR', by: cedir, eventType: 'Book Launch',
+      start: pkt(11, 16), end: pkt(11, 18), venue: 'Seminar Room 2', capacity: 50, registrationRequired: false,
+      speakerName: 'Fatima Zaidi', speakerDesignation: 'Author',
+      description: 'Launch of a collection of essays about life in Karachi.',
+      eventCategories: ['cultural', 'academic'],
+      status: 'APPROVED',
+      history: [step(null, 'PENDING', cedir, 'organiser'), step('PENDING', 'APPROVED', head, 'approver')],
+    },
+    {
+      title: 'Campus Wellbeing Week',
+      org: 'CEDIR', by: cedir, eventType: 'Session',
+      start: pkt(12, 10), end: pkt(12, 13), venue: 'Lawn', capacity: 200, registrationRequired: false,
+      description: 'Fitness, counselling stalls and a charity run (an event with three categories).',
+      eventCategories: ['health-and-wellbeing', 'sports', 'social-impact'],
+      status: 'APPROVED',
+      history: [step(null, 'PENDING', cedir, 'organiser'), step('PENDING', 'APPROVED', head, 'approver')],
+    },
   ];
 
   let created = 0;
   for (const d of defs) {
     const organisationId = orgs[d.org]._id;
-    if (await Event.exists({ title: d.title, organisationId })) continue;
+    const existing = await Event.findOne({ title: d.title, organisationId }).select('_id');
+    if (existing) {
+      // Existing sample events get their categories once, only if the field is missing
+      if (d.eventCategories) {
+        await Event.updateOne({ _id: existing._id, eventCategories: { $exists: false } }, { $set: { eventCategories: d.eventCategories } });
+      }
+      continue;
+    }
 
     const event = await Event.create({
       organisationId,
@@ -274,6 +326,7 @@ async function seedSampleEvents(orgs, venues, users) {
       isOnline: Boolean(d.isOnline),
       capacity: d.capacity,
       registrationRequired: d.registrationRequired,
+      eventCategories: d.eventCategories || [],
       speakerName: d.speakerName || '',
       speakerDesignation: d.speakerDesignation || '',
       presenterName: d.presenterName || '',
@@ -320,6 +373,7 @@ async function main() {
   if (SAMPLE_EVENTS) {
     const venueDocs = await Venue.find();
     const venues = Object.fromEntries(venueDocs.map((v) => [v.name, v]));
+    await seedRemovedCategory();
     await seedSampleEvents(orgs, venues, users);
   }
 

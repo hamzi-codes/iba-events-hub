@@ -3,6 +3,7 @@ const { Organisation, Venue, Setting, Event, User } = require('../models');
 const { CATEGORIES } = require('../models/Organisation');
 const { ApiError } = require('../middleware/errorHandler');
 const { EVENT_POPULATE, serializeEvent } = require('../utils/serializers');
+const { loadActiveCategories } = require('../services/eventCategories');
 const {
   PUBLIC_FILTER,
   visibleTo,
@@ -113,7 +114,8 @@ async function listOrganisationEvents(req, res) {
     .sort({ startAt: when === 'upcoming' ? 1 : -1 }) // soonest first / most recent first
     .populate(EVENT_POPULATE);
 
-  res.json(events.map((e) => serializeEvent(e)));
+  const categories = await loadActiveCategories();
+  res.json(events.map((e) => serializeEvent(e, undefined, categories)));
 }
 
 // FR-BRW-05, 06. A hidden event looks exactly like a missing one (404).
@@ -131,7 +133,7 @@ async function getEvent(req, res, next) {
     const map = await loadHistory([event._id]);
     history = map.get(String(event._id)) || [];
   }
-  return res.json(serializeEvent(event, history));
+  return res.json(serializeEvent(event, history, await loadActiveCategories()));
 }
 
 // FR-SUB-02: active venues for the event form

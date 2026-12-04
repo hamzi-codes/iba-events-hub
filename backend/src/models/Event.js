@@ -21,6 +21,7 @@ const eventSchema = new mongoose.Schema(
     presenterName: { type: String, trim: true, default: '' },
     thesisTitle: { type: String, trim: true, default: '' },
     supervisorName: { type: String, trim: true, default: '' },
+    eventCategories: { type: [String], default: [] }, // keys from settings.eventCategories, 0 to 3
     status: { type: String, enum: STATUSES, default: 'PENDING' },
     cancelledAfterApproval: { type: Boolean, default: false },
     cancellationReason: { type: String, trim: true, default: null },
@@ -31,6 +32,7 @@ const eventSchema = new mongoose.Schema(
 eventSchema.index({ venueId: 1, startAt: 1, endAt: 1 });
 eventSchema.index({ organisationId: 1, status: 1 });
 eventSchema.index({ status: 1, startAt: 1 });
+eventSchema.index({ eventCategories: 1, startAt: 1 });
 
 module.exports = mongoose.model('Event', eventSchema);
 module.exports.STATUSES = STATUSES;

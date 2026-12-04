@@ -1,12 +1,28 @@
 const mongoose = require('mongoose');
 const Setting = require('../models/Setting');
 const Venue = require('../models/Venue');
+const { loadActiveCategories, validateEventCategories } = require('./eventCategories');
 
 const TZ = 'Asia/Karachi'; // UTC+5, SRS NFR-LOC-01
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const SPEAKER_TYPES = ['Guest Speaker Session', 'Faculty Talk', 'Faculty Research Presentation', 'Book Launch'];
 const THESIS_TYPES = ['Thesis Defence', 'PhD Presentation'];
+// These types switch on extra required fields, so an admin cannot rename or remove them (C-06, D37).
+// The app keeps its own copy in mobile/src/utils/eventForm.js. Both are listed in the README.
+const LOCKED_EVENT_TYPES = [...SPEAKER_TYPES, ...THESIS_TYPES];
+
+// Compares the stored type lists with the lists an admin sends. Returns an error
+// message when a locked type that exists today would be renamed or removed, else null.
+function lockedTypeError(currentTypes, newTypes) {
+  for (const category of Object.keys(newTypes || {})) {
+    const before = (currentTypes && currentTypes[category]) || [];
+    const after = newTypes[category] || [];
+    const gone = LOCKED_EVENT_TYPES.some((t) => before.includes(t) && !after.includes(t));
+    if (gone) return 'This type has extra fields and cannot be removed or renamed.';
+  }
+  return null;
+}
 
 // "2026-11-24" for the Pakistan calendar day of a date
 function pktDay(date) {
@@ -82,6 +98,14 @@ async function validateEventInput(body, organisation) {
   }
   Object.assign(data, extras);
 
+  // Event categories (topics), optional, 0 to 3 keys. When the field is left out,
+  // data has no eventCategories and an edit keeps what is stored.
+  if (body.eventCategories !== undefined) {
+    const result = validateEventCategories(body.eventCategories, await loadActiveCategories());
+    if (result.error) fields.eventCategories = result.error;
+    else data.eventCategories = result.keys;
+  }
+
   // Dates: end after start, start in the future, same day in Pakistan time
   const startAt = parseDate(body.startAt);
   const endAt = parseDate(body.endAt);
@@ -135,4 +159,13 @@ async function validateEventInput(body, organisation) {
   return { fields, data, venue };
 }
 
-module.exports = { validateEventInput, pktDay, formatDate, formatTime };
+module.exports = {
+  validateEventInput,
+  pktDay,
+  formatDate,
+  formatTime,
+  SPEAKER_TYPES,
+  THESIS_TYPES,
+  LOCKED_EVENT_TYPES,
+  lockedTypeError,
+};

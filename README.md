@@ -72,7 +72,8 @@ Check it: open `http://localhost:5000/api/v1/health` and expect `{"status":"ok"}
 
 Seed options:
 
-- Running the seed again is safe. It adds what is missing and restores the test accounts (unlocked, active, verified, original roles).
+- Running the seed again is safe. It adds what is missing and restores the test accounts (unlocked, active, verified, original roles). Event categories are added to existing settings only when the list is missing or empty, so an admin's renames are never reset (C-10).
+- `npm run seed -- --sample-events` also adds sample events tagged with event categories, one event with three categories, one untagged approved upcoming event, and a removed category (Robotics) kept on a past event.
 - `npm run seed -- --reset` empties every collection first, including real sign-ups. Never use it on data you want to keep. It refuses to run when `NODE_ENV=production`.
 
 ## Run the mobile app
@@ -182,3 +183,10 @@ Manual test cases and results are in `docs/` (Excel file and PDF).
 ## Moves to Sprint 2
 
 Event registration and My Registrations, calendar view, attendance sheet and certificates, notifications (push, email, in-app), favourites and reminders, search and filter with offline cache, profile editing and password reset, drafts and limited editing of approved events, copying an event, alternative slots for conflicts, notification wording screen, and a real email provider with a verified domain.
+
+## Locked event types
+
+Event types that switch on extra required fields cannot be renamed or removed in `PUT /admin/settings` (error on field `eventTypes`). The list lives in one place on the server, `LOCKED_EVENT_TYPES` in `backend/src/services/eventRules.js`, and the app keeps its own copy in `mobile/src/utils/eventForm.js`.
+
+- Speaker fields: Guest Speaker Session, Faculty Talk, Faculty Research Presentation, Book Launch
+- Thesis fields: Thesis Defence, PhD Presentation

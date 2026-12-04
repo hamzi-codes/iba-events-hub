@@ -3,6 +3,7 @@ const { Event, EventHistory } = require('../models');
 const { ApiError } = require('../middleware/errorHandler');
 const { hasAffiliation, affiliatedOrgIds } = require('../middleware/roles');
 const { EVENT_POPULATE, serializeEvent } = require('../utils/serializers');
+const { loadActiveCategories } = require('../services/eventCategories');
 const { loadHistory } = require('../utils/eventQueries');
 const { findConflict } = require('../services/conflict');
 const { formatDate, formatTime } = require('../services/eventRules');
@@ -63,7 +64,7 @@ function readComment(body, required) {
 async function respondWithEvent(res, eventId) {
   const event = await Event.findById(eventId).populate(EVENT_POPULATE);
   const history = (await loadHistory([event._id])).get(String(event._id)) || [];
-  return res.json(serializeEvent(event, history));
+  return res.json(serializeEvent(event, history, await loadActiveCategories()));
 }
 
 // ---------- queue and history lists ----------
@@ -74,7 +75,8 @@ async function getPending(req, res) {
   const events = await Event.find({ status: 'PENDING', organisationId: { $in: orgIds } })
     .sort({ updatedAt: 1, _id: 1 }) // updatedAt = when it entered the queue (also for resubmissions)
     .populate(EVENT_POPULATE);
-  res.json({ total: events.length, events: events.map((e) => serializeEvent(e)) });
+  const categories = await loadActiveCategories();
+  res.json({ total: events.length, events: events.map((e) => serializeEvent(e, undefined, categories)) });
 }
 
 // FR-APR-10: decisions already made on the approver's organisations, newest first.
@@ -106,12 +108,13 @@ async function getDecided(req, res) {
 
   const events = await Event.find({ _id: { $in: entries.map((e) => e.eventId) } }).populate(EVENT_POPULATE);
   const byId = new Map(events.map((e) => [String(e._id), e]));
+  const categories = await loadActiveCategories();
 
   res.json(
     entries
       .filter((entry) => byId.has(String(entry.eventId)))
       .map((entry) => ({
-        ...serializeEvent(byId.get(String(entry.eventId))),
+        ...serializeEvent(byId.get(String(entry.eventId)), undefined, categories),
         decision: {
           status: entry.toStatus,
           comment: entry.comment || '',
