@@ -27,6 +27,10 @@ const userSchema = new mongoose.Schema(
     verifyCodeExpiresAt: { type: Date, default: null },
     verifyResendCount: { type: Number, default: 0 },
     verifyResendWindowStart: { type: Date, default: null },
+    notificationPrefs: {
+      newEventEmail: { type: Boolean, default: true },
+      newEventInApp: { type: Boolean, default: true },
+    },
     isActive: { type: Boolean, default: true },
     failedLoginCount: { type: Number, default: 0 },
     lockUntil: { type: Date, default: null },

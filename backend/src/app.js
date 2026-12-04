@@ -9,6 +9,9 @@ const browseRoutes = require('./routes/browse');
 const eventsRoutes = require('./routes/events');
 const approvalsRoutes = require('./routes/approvals');
 const adminRoutes = require('./routes/admin');
+const followsRoutes = require('./routes/follows');
+const notificationsRoutes = require('./routes/notifications');
+const meRoutes = require('./routes/me');
 const connectDB = require('./config/db');
 
 const app = express();
@@ -44,6 +47,9 @@ app.get('/api/v1/health', (req, res) => {
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1', eventsRoutes); 
 app.use('/api/v1', browseRoutes);
+app.use('/api/v1', followsRoutes);
+app.use('/api/v1/notifications', notificationsRoutes);
+app.use('/api/v1/me', meRoutes);
 app.use('/api/v1/approvals', approvalsRoutes);
 app.use('/api/v1/admin', adminRoutes);
 

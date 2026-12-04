@@ -12,6 +12,8 @@ const settingsSchema = new mongoose.Schema({
     ],
     default: [],
   },
+  // Admin-edited wording (SB2-19). Missing keys use the defaults in services/notify.js.
+  notificationTemplates: { type: mongoose.Schema.Types.Mixed, default: {} },
   eventTypes: {
     society: { type: [String], default: [] },
     school: { type: [String], default: [] },

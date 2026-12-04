@@ -5,5 +5,7 @@ module.exports = {
   Setting: require('./Setting'),
   Event: require('./Event'),
   EventHistory: require('./EventHistory'),
+  Follow: require('./Follow'),
+  Notification: require('./Notification'),
   EmailLog: require('./EmailLog'),
 };
