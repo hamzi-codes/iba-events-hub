@@ -1,6 +1,8 @@
 // Turns database documents into the JSON shapes defined in Section 6.1 of the
 // Sprint 1 Master Document. Shared by the Browse, Approvals and Admin APIs.
 
+const { categoriesForEvent } = require('../services/eventCategories');
+
 const idOf = (value) => (value ? String(value._id || value) : null);
 
 // Pass these to .populate() so serializeEvent has names to show.
@@ -30,7 +32,9 @@ function serializeHistoryEntry(entry) {
 
 // event must be populated with EVENT_POPULATE. Pass history (array of
 // serializeHistoryEntry results) only when the caller is allowed to see it.
-function serializeEvent(event, history) {
+// categories is the result of loadActiveCategories() (services/eventCategories.js),
+// read once per request. Without it, eventCategories is [].
+function serializeEvent(event, history, categories) {
   const org = event.organisationId && event.organisationId.name ? event.organisationId : null;
   const creator = event.createdBy && event.createdBy.fullName ? event.createdBy : null;
   const out = {
@@ -53,6 +57,7 @@ function serializeEvent(event, history) {
     presenterName: event.presenterName || null,
     thesisTitle: event.thesisTitle || null,
     supervisorName: event.supervisorName || null,
+    eventCategories: categoriesForEvent(event.eventCategories, categories),
     status: event.status,
     cancelledAfterApproval: event.cancelledAfterApproval,
     cancellationReason: event.cancellationReason || null,
