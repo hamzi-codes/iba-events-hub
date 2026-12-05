@@ -3,6 +3,7 @@ const { body } = require('express-validator');
 const validate = require('../middleware/validate');
 const { requireAuth } = require('../middleware/auth');
 const controller = require('../controllers/auth');
+const { passwordRules } = require('../middleware/passwordRules');
 
 const router = express.Router();
 
@@ -61,6 +62,22 @@ router.post(
   ],
   validate,
   controller.login
+);
+
+router.post('/forgot-password', [emailRule], validate, controller.forgotPassword);
+
+router.post(
+  '/reset-password',
+  [
+    emailRule,
+    body('code')
+      .isString().withMessage('Enter the 6-digit code.').bail()
+      .trim()
+      .matches(/^\d{6}$/).withMessage('The code is 6 digits.'),
+    ...passwordRules('newPassword', 'confirmPassword'),
+  ],
+  validate,
+  controller.resetPassword
 );
 
 router.get('/me', requireAuth, controller.me);

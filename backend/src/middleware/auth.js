@@ -5,7 +5,7 @@ const User = require('../models/User');
 const { ApiError } = require('./errorHandler');
 
 function signToken(user) {
-  return jwt.sign({ sub: String(user._id) }, env.jwtSecret, {
+  return jwt.sign({ sub: String(user._id), tv: user.tokenVersion || 0 }, env.jwtSecret, {
     algorithm: 'HS256',
     expiresIn: env.jwtExpiresIn,
   });
@@ -33,6 +33,10 @@ async function requireAuth(req, res, next) {
     const user = await User.findById(payload.sub);
     if (!user) {
       throw new ApiError(401, 'UNAUTHENTICATED', 'Your session is not valid. Please log in again.');
+    }
+    // A password reset or change ends every older session. Tokens from before this existed count as 0.
+    if ((payload.tv || 0) !== (user.tokenVersion || 0)) {
+      throw new ApiError(401, 'UNAUTHENTICATED', 'Your session has ended. Please log in again.');
     }
     if (!user.isActive) {
       throw new ApiError(
