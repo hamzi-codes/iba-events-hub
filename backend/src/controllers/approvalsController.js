@@ -7,6 +7,7 @@ const { loadActiveCategories } = require('../services/eventCategories');
 const { loadHistory } = require('../utils/eventQueries');
 const { findConflict } = require('../services/conflict');
 const { formatDate, formatTime } = require('../services/eventRules');
+const { notifyDecision, notifyEventPublished } = require('../services/notify');
 
 const DECISIONS = ['APPROVED', 'REJECTED', 'CHANGES_REQUESTED'];
 const MIN_COMMENT = 10;
@@ -198,6 +199,11 @@ async function decide(req, res, opts) {
     await Event.updateOne({ _id: event._id, status: opts.toStatus }, { $set: { status: 'PENDING' } });
     throw err;
   }
+
+  // Tell the organiser (NOT-04), and the followers when it is approved (NOT-02).
+  // These never throw, so the decision always stands.
+  await notifyDecision(updated, opts.toStatus, comment);
+  if (opts.isApprove) await notifyEventPublished(updated);
 
   return respondWithEvent(res, event._id);
 }

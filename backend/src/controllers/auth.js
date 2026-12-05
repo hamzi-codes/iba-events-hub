@@ -7,6 +7,7 @@ const Setting = require('../models/Setting');
 const { ApiError, asyncHandler } = require('../middleware/errorHandler');
 const { signToken } = require('../middleware/auth');
 const { sendVerificationCode } = require('../services/email');
+const { sendCodeEmail } = require('../services/notify');
 
 const DEFAULT_DOMAINS = ['iba.edu.pk', 'khi.iba.edu.pk']; // decision D10
 const CODE_VALID_MS = 24 * 60 * 60 * 1000; // 24 hours
@@ -14,6 +15,9 @@ const MAX_RESENDS = 5; // per hour
 const HOUR_MS = 60 * 60 * 1000;
 const MAX_FAILED_LOGINS = 5;
 const LOCK_MS = 15 * 60 * 1000; // 15 minutes
+const RESET_VALID_MS = 30 * 60 * 1000; // reset code: 30 minutes
+const MAX_RESET_REQUESTS = 5; // per hour per email
+const MAX_RESET_ATTEMPTS = 5; // wrong guesses before the code is thrown away
 
 // ---------- helpers ----------
 
@@ -260,6 +264,83 @@ const login = asyncHandler(async (req, res) => {
   return res.json({ token: signToken(user), user: await userResponse(user) });
 });
 
+// POST /auth/forgot-password  (AUT-05, SB2-30). Always the same answer, so nobody can
+// find out which emails have accounts.
+const forgotPassword = asyncHandler(async (req, res) => {
+  const { email } = req.body;
+  const genericReply = { message: 'If this email has an account, we have sent a 6-digit code to it.' };
+
+  const user = await User.findOne({ email });
+  if (!user || !user.isActive) return res.json(genericReply);
+
+  const now = Date.now();
+  let count = user.passwordResetRequestCount;
+  let start = user.passwordResetWindowStart;
+  if (!start || now - start.getTime() > HOUR_MS) {
+    count = 0;
+    start = new Date(now);
+  }
+  if (count >= MAX_RESET_REQUESTS) {
+    throw new ApiError(
+      429,
+      'TOO_MANY_REQUESTS',
+      'You have asked for too many codes. Please wait an hour and try again.'
+    );
+  }
+
+  const code = await newCode();
+  await User.updateOne(
+    { _id: user._id },
+    {
+      passwordResetCodeHash: code.hash,
+      passwordResetExpiresAt: new Date(now + RESET_VALID_MS),
+      passwordResetAttempts: 0,
+      passwordResetRequestCount: count + 1,
+      passwordResetWindowStart: start,
+    }
+  );
+  await sendCodeEmail(email, 'RESET', code.code); // never throws; a failed send is in emailLog
+  return res.json(genericReply);
+});
+
+// POST /auth/reset-password  (AUT-05, SB2-30). The code works once.
+const resetPassword = asyncHandler(async (req, res) => {
+  const { email, code, newPassword } = req.body;
+  const user = await User.findOne({ email });
+  if (!user || !user.passwordResetCodeHash || !user.passwordResetExpiresAt) throw invalidCode();
+  if (user.passwordResetExpiresAt < new Date()) {
+    throw new ApiError(400, 'CODE_EXPIRED', 'That code has expired. Ask for a new one.');
+  }
+
+  const ok = await bcrypt.compare(String(code), user.passwordResetCodeHash);
+  if (!ok) {
+    const updated = await User.findByIdAndUpdate(user._id, { $inc: { passwordResetAttempts: 1 } }, { new: true });
+    if (updated.passwordResetAttempts >= MAX_RESET_ATTEMPTS) {
+      await User.updateOne({ _id: user._id }, { passwordResetCodeHash: null, passwordResetExpiresAt: null, passwordResetAttempts: 0 });
+      throw new ApiError(400, 'CODE_EXPIRED', 'Too many wrong codes. Ask for a new one.');
+    }
+    throw invalidCode();
+  }
+
+  // Single use: the update only matches while the same code is still stored.
+  const done = await User.updateOne(
+    { _id: user._id, passwordResetCodeHash: user.passwordResetCodeHash },
+    {
+      $set: {
+        passwordHash: await bcrypt.hash(newPassword, 10),
+        passwordResetCodeHash: null,
+        passwordResetExpiresAt: null,
+        passwordResetAttempts: 0,
+        failedLoginCount: 0,
+        lockUntil: null,
+      },
+      $inc: { tokenVersion: 1 }, // ends every other session
+    }
+  );
+  if (!done.modifiedCount) throw invalidCode();
+  return res.json({ message: 'Your password was changed. You can log in now.' });
+});
+
 // GET /auth/me  (FR-AUT-04, 07)
 const me = asyncHandler(async (req, res) => {
   res.json({ user: await userResponse(req.user) });
@@ -270,4 +351,4 @@ const logout = (req, res) => {
   res.status(204).send();
 };
 
-module.exports = { signup, verifyEmail, resendCode, login, me, logout, userResponse };
+module.exports = { signup, verifyEmail, resendCode, login, forgotPassword, resetPassword, me, logout, userResponse };

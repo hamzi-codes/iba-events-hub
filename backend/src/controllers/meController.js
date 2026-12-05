@@ -1,4 +1,7 @@
+const bcrypt = require('bcryptjs');
 const { User } = require('../models');
+const { signToken } = require('../middleware/auth');
+const { userResponse } = require('./auth');
 const { ApiError } = require('../middleware/errorHandler');
 
 const prefsOf = (user) => {
@@ -28,4 +31,32 @@ async function putPreferences(req, res) {
   res.json(prefsOf(user));
 }
 
-module.exports = { getPreferences, putPreferences };
+// PUT /me/profile (SB2-31). Only the name can change. The email stays as it is.
+async function putProfile(req, res) {
+  const user = await User.findByIdAndUpdate(req.user._id, { $set: { fullName: req.body.fullName } }, { new: true });
+  res.json({ user: await userResponse(user) });
+}
+
+// POST /me/change-password (SB2-31). Ends all other sessions and returns a new token for this one.
+async function changePassword(req, res) {
+  const { currentPassword, newPassword } = req.body;
+  const match = await bcrypt.compare(currentPassword, req.user.passwordHash);
+  if (!match) {
+    throw new ApiError(400, 'VALIDATION_ERROR', 'Some details need fixing. Check the highlighted fields and try again.', {
+      currentPassword: 'That is not your current password.',
+    });
+  }
+  if (currentPassword === newPassword) {
+    throw new ApiError(400, 'VALIDATION_ERROR', 'Some details need fixing. Check the highlighted fields and try again.', {
+      newPassword: 'Choose a password different from the current one.',
+    });
+  }
+  const user = await User.findByIdAndUpdate(
+    req.user._id,
+    { $set: { passwordHash: await bcrypt.hash(newPassword, 10) }, $inc: { tokenVersion: 1 } },
+    { new: true }
+  );
+  res.json({ token: signToken(user) });
+}
+
+module.exports = { getPreferences, putPreferences, putProfile, changePassword };

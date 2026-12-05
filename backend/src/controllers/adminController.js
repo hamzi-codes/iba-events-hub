@@ -330,7 +330,7 @@ async function listEvents(req, res) {
   if (search !== undefined && (typeof search !== 'string' || search.length > 100)) fields.search = 'Enter up to 100 characters.';
   if (Object.keys(fields).length) throw fieldError(fields);
 
-  const filter = {};
+  const filter = { $and: [{ status: { $ne: 'DRAFT' } }] }; // drafts stay private to their organisers
   if (status) filter.status = status;
   if (search && search.trim()) {
     const rx = new RegExp(escapeRegex(search.trim()), 'i');

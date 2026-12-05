@@ -12,11 +12,17 @@ const PUBLIC_FILTER = {
 
 // Section 5.8: admin sees every event. An organiser or approver also sees every
 // status for the organisations they are linked to. Everyone else sees public ones.
+// Drafts (D25) are the exception: only organisers of that organisation see them,
+// not approvers and not the admin.
 function visibleTo(user) {
-  if (user.roles.includes('admin')) return {};
+  const notDraft = { status: { $ne: 'DRAFT' } };
+  if (user.roles.includes('admin')) return notDraft;
   const orgIds = user.affiliations.map((a) => a.organisationId);
   if (orgIds.length === 0) return PUBLIC_FILTER;
-  return { $or: [...PUBLIC_FILTER.$or, { organisationId: { $in: orgIds } }] };
+  const organiserOrgIds = user.affiliations.filter((a) => a.type === 'organiser').map((a) => a.organisationId);
+  const options = [...PUBLIC_FILTER.$or, { organisationId: { $in: orgIds }, ...notDraft }];
+  if (organiserOrgIds.length) options.push({ organisationId: { $in: organiserOrgIds }, status: 'DRAFT' });
+  return { $or: options };
 }
 
 // "Upcoming" means the event has not ended yet (includes events in progress).

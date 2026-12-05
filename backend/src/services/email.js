@@ -77,7 +77,8 @@ async function deliver({ to, subject, text, attachments }) {
   });
 }
 
-async function sendEmail({ to, subject, text, attachments, type, userId, eventId, retryDelaysMs } = {}) {
+// existingLogId: a retry from the delivery failures screen updates that row instead of adding a new one.
+async function sendEmail({ to, subject, text, attachments, type, userId, eventId, retryDelaysMs, existingLogId } = {}) {
   const delays = retryDelaysMs || RETRY_DELAYS_MS;
   const kind = type || 'GENERAL';
   let attempts = 0;
@@ -103,18 +104,25 @@ async function sendEmail({ to, subject, text, attachments, type, userId, eventId
   }
 
   try {
-    await EmailLog.create({
-      to: to || 'unknown',
-      type: kind,
-      subject: subject || '',
-      bodyText: CODE_TYPES.includes(kind) ? '' : text || '',
-      status: ok ? 'SENT' : 'FAILED',
-      attempts: attempts || 1,
-      lastError,
-      userId: userId || null,
-      eventId: eventId || null,
-      lastAttemptAt: new Date(),
-    });
+    if (existingLogId) {
+      await EmailLog.updateOne(
+        { _id: existingLogId },
+        { $set: { status: ok ? 'SENT' : 'FAILED', lastError, lastAttemptAt: new Date() }, $inc: { attempts: attempts || 1 } }
+      );
+    } else {
+      await EmailLog.create({
+        to: to || 'unknown',
+        type: kind,
+        subject: subject || '',
+        bodyText: CODE_TYPES.includes(kind) ? '' : text || '',
+        status: ok ? 'SENT' : 'FAILED',
+        attempts: attempts || 1,
+        lastError,
+        userId: userId || null,
+        eventId: eventId || null,
+        lastAttemptAt: new Date(),
+      });
+    }
   } catch (err) {
     console.error('Could not write emailLog:', err.message);
   }

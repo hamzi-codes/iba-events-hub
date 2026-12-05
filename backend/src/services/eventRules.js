@@ -52,7 +52,7 @@ const text = (v) => (typeof v === 'string' ? v.trim() : '');
 
 // Checks the event form (Section 5.9). Returns the clean data to save and a
 // field-by-field map of messages. Empty `fields` means the form is valid.
-async function validateEventInput(body, organisation) {
+async function validateEventInput(body, organisation, { draft = false } = {}) {
   const fields = {};
   const data = {};
 
@@ -155,6 +155,26 @@ async function validateEventInput(body, organisation) {
   if (body.attendanceEnabled === undefined || body.attendanceEnabled === null) data.attendanceEnabled = false;
   else if (typeof body.attendanceEnabled !== 'boolean') fields.attendanceEnabled = 'Choose yes or no.';
   else data.attendanceEnabled = body.attendanceEnabled;
+
+  // A draft (D25) is saved with whatever is valid. Only the title is required, and the
+  // categories are checked for valid keys and the limit of 3. Any other field that
+  // would have failed is simply left empty instead of being refused.
+  if (draft) {
+    const keep = ['title', 'eventCategories'];
+    const blank = {
+      description: '', eventType: '', speakerName: '', speakerDesignation: '', presenterName: '',
+      thesisTitle: '', supervisorName: '', startAt: null, endAt: null, venueId: null,
+    };
+    for (const key of Object.keys(fields)) {
+      if (keep.includes(key)) continue;
+      delete fields[key];
+      if (key in blank) data[key] = blank[key];
+      else delete data[key];
+    }
+    // Empty means empty: a draft edit replaces the whole form.
+    if (data.capacity === undefined || (!data.venueId && !data.isOnline)) data.capacity = null;
+    if (data.registrationRequired === undefined) data.registrationRequired = false;
+  }
 
   return { fields, data, venue };
 }
