@@ -1,18 +1,21 @@
 import React, { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Text, useTheme } from 'react-native-paper';
+import { Button, IconButton, Text, useTheme } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
+import { addFavourite, getMyReminders, removeFavourite } from '../../api/engagement';
 import { getEvent } from '../../api/events';
 import { cancelRegistration, registerForEvent } from '../../api/registrations';
 import CategoryChips from '../../components/CategoryChips';
 import ErrorBanner from '../../components/ErrorBanner';
+import ReminderSheet from '../../components/ReminderSheet';
 import LoadingView from '../../components/LoadingView';
 import ScreenHeader from '../../components/ScreenHeader';
 import StatusPill from '../../components/StatusPill';
 import useLoad from '../../hooks/useLoad';
 import { formatDay, formatTime } from '../../utils/dates';
 import { friendlyError, registerButtonState } from '../../utils/eventState';
+import { addEventToPhoneCalendar } from '../../utils/phoneCalendar';
 
 // Screen 8: Event details (BRW-05, 06). GET /events/:id.
 // Title, organiser, type, date, start and end, venue, capacity, speaker (only if present),
@@ -35,6 +38,46 @@ export default function EventDetailsScreen({ navigation, route }) {
 
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [offsets, setOffsets] = useState([]);
+  const [info, setInfo] = useState(null);
+
+  // Heart: PUT or DELETE /events/:id/favourite, then load the event again.
+  async function toggleFavourite() {
+    setActionError(null);
+    try {
+      if (event.isFavourite) await removeFavourite(eventId);
+      else await addFavourite(eventId);
+    } catch (e) {
+      setActionError(friendlyError(e));
+    } finally {
+      refresh();
+    }
+  }
+
+  async function openReminders() {
+    setInfo(null);
+    try {
+      const all = await getMyReminders();
+      const mine = all.find((r) => r.eventId === eventId);
+      setOffsets(mine ? mine.offsets : []);
+    } catch (e) {
+      setOffsets([]);
+    }
+    setSheetOpen(true);
+  }
+
+  async function addToCalendar() {
+    setInfo(null);
+    setActionError(null);
+    try {
+      const result = await addEventToPhoneCalendar(event);
+      if (result.ok) setInfo(result.message);
+      else if (result.message) setActionError(result.message);
+    } catch (e) {
+      setActionError('Could not add this event to your calendar.');
+    }
+  }
 
   // Register or cancel, then load the event again so seats and the button are right.
   async function handleRegister(action) {
@@ -76,9 +119,18 @@ export default function EventDetailsScreen({ navigation, route }) {
                   <StatusPill status={event.status} testID="event-status" />
                 </View>
               ) : null}
-              <Text variant="titleLarge" style={styles.title} testID="event-title">
-                {event.title}
-              </Text>
+              <View style={styles.titleRow}>
+                <Text variant="titleLarge" style={[styles.title, styles.flex]} testID="event-title">
+                  {event.title}
+                </Text>
+                <IconButton
+                  icon={event.isFavourite ? 'heart' : 'heart-outline'}
+                  iconColor={event.isFavourite ? theme.colors.error : undefined}
+                  onPress={toggleFavourite}
+                  accessibilityLabel={event.isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+                  testID="favourite-button"
+                />
+              </View>
               <InfoRow label="Organiser" value={event.organisationName} />
               <InfoRow label="Type" value={event.eventType} />
               {event.eventCategories && event.eventCategories.length > 0 ? (
@@ -104,6 +156,7 @@ export default function EventDetailsScreen({ navigation, route }) {
               {event.thesisTitle ? <InfoRow label="Thesis" value={event.thesisTitle} /> : null}
               {event.supervisorName ? <InfoRow label="Supervisor" value={event.supervisorName} /> : null}
               <ErrorBanner message={actionError} testID="register-error" />
+              {info ? <Text style={styles.info} testID="event-info">{info}</Text> : null}
               <Button
                 mode="contained"
                 onPress={() => handleRegister(button.action)}
@@ -115,6 +168,16 @@ export default function EventDetailsScreen({ navigation, route }) {
               >
                 {button.label}
               </Button>
+              {event.status === 'APPROVED' && new Date(event.startAt) > new Date() ? (
+                <View style={styles.actions}>
+                  <Button mode="outlined" icon="bell-outline" onPress={openReminders} style={styles.flex} testID="remind-button">
+                    Remind me
+                  </Button>
+                  <Button mode="outlined" icon="calendar-plus" onPress={addToCalendar} style={[styles.flex, styles.gap]} testID="calendar-button">
+                    Add to calendar
+                  </Button>
+                </View>
+              ) : null}
               {event.description ? (
                 <View style={styles.descriptionBox}>
                   <Text style={styles.descriptionLabel}>Description</Text>
@@ -125,6 +188,16 @@ export default function EventDetailsScreen({ navigation, route }) {
           ) : null}
         </ScrollView>
       )}
+      <ReminderSheet
+        visible={sheetOpen}
+        eventId={eventId}
+        initial={offsets}
+        onDismiss={() => setSheetOpen(false)}
+        onSaved={(saved) => {
+          setOffsets(saved);
+          setInfo(saved.length ? 'Reminders saved.' : 'Reminders removed.');
+        }}
+      />
     </View>
   );
 }
@@ -134,7 +207,11 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 40 },
   image: { height: 110, backgroundColor: '#DADCE0', alignItems: 'center', justifyContent: 'center', borderRadius: 4, marginBottom: 14 },
   pill: { marginBottom: 8 },
-  title: { fontWeight: '700', marginBottom: 12 },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 6 },
+  title: { fontWeight: '700', marginTop: 6 },
+  info: { color: '#14502B', marginTop: 8 },
+  actions: { flexDirection: 'row', marginTop: 10 },
+  gap: { marginLeft: 8 },
   row: { flexDirection: 'row', paddingVertical: 5 },
   label: { width: 96 },
   value: { flex: 1 },
