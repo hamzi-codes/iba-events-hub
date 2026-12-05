@@ -10,7 +10,8 @@ const { SEED_CATEGORIES } = require('../services/eventCategories');
 
 const args = process.argv.slice(2);
 const RESET = args.includes('--reset');
-const SAMPLE_EVENTS = args.includes('--sample-events');
+const DEMO_DATA = args.includes('--demo-data');
+const SAMPLE_EVENTS = args.includes('--sample-events') || DEMO_DATA;
 
 // ---------- Section 5.9 and 8 data ----------
 
@@ -459,6 +460,198 @@ async function seedRegistrationDemos(orgs, venues, users) {
   console.log(`Registration demo events created this run: ${created}`);
 }
 
+// A lived-in app for demos and manual testing (npm run seed -- --reset --demo-data).
+// Adds upcoming, past, pending, draft and cancelled events across the organisations, plus
+// registrations, favourites, reminders, follows, alerts and email log rows, so every screen
+// has something to show. Safe to repeat: events are matched by title, the rest is upserted.
+async function seedDemoData(orgs, venues, users) {
+  const u = (prefix) => users[`${prefix}${D}`];
+  const dss = u('dss.organiser.test');
+  const multi = u('multi.organiser.test');
+  const smcs = u('smcs.organiser.test');
+  const cedir = u('cedir.organiser.test');
+  const oss = u('oss.approver.test');
+  const dean = u('smcs.dean.test');
+  const head = u('cedir.head.test');
+  const s1 = u('student.test');
+  const s2 = u('student2.test');
+  const s3 = u('student3.test');
+  const s4 = u('student4.test');
+  const step = (from, to, by, role, comment = '') => ({ from, to, by, role, comment });
+  const approved = (by, authority) => [step(null, 'PENDING', by, 'organiser'), step('PENDING', 'APPROVED', authority, 'approver')];
+
+  const defs = [
+    // ----- upcoming, approved -----
+    { key: 'kaggle', title: 'Kaggle Night', org: 'Data Science Society', by: dss, eventType: 'Session', start: pkt(2, 18), end: pkt(2, 21), venue: 'Lab 3', capacity: 35, registrationRequired: true, eventCategories: ['tech'], description: 'An evening of team notebooks and a live leaderboard.', status: 'APPROVED', history: approved(dss, oss) },
+    { key: 'bootcamp', title: 'Machine Learning Bootcamp', org: 'Data Science Society', by: dss, eventType: 'Workshop', start: pkt(13, 10), end: pkt(13, 13), venue: 'Lab 3', capacity: 30, registrationRequired: true, eventCategories: ['tech', 'academic'], description: 'From linear models to a small neural network in one morning.', status: 'APPROVED', history: approved(dss, oss) },
+    { key: 'dataviz', title: 'Data Visualisation Masterclass', org: 'Data Science Society', by: dss, eventType: 'Session', start: pkt(16, 15), end: pkt(16, 17), venue: 'Seminar Room 2', capacity: 50, registrationRequired: true, eventCategories: ['tech', 'academic'], description: 'Telling clear stories with charts.', status: 'APPROVED', history: approved(dss, oss) },
+    { key: 'fireside', title: 'Founders Fireside Chat', org: 'Entrepreneurship Society', by: multi, eventType: 'Guest Speaker Session', start: pkt(3, 16), end: pkt(3, 18), venue: 'Seminar Room 2', capacity: 50, registrationRequired: true, eventCategories: ['business', 'career'], speakerName: 'Omar Siddiqui', speakerDesignation: 'Founder, Pindi Labs', description: 'Three founders talk about the first year of their companies.', status: 'APPROVED', history: approved(multi, oss) },
+    { key: 'pitchclinic', title: 'Pitch Practice Clinic', org: 'Entrepreneurship Society', by: multi, eventType: 'Workshop', start: pkt(10, 14), end: pkt(10, 16), venue: 'Room B-12', capacity: 60, registrationRequired: true, eventCategories: ['business'], description: 'Practise a three-minute pitch and get feedback.', status: 'APPROVED', history: approved(multi, oss) },
+    { key: 'expo', title: 'Entrepreneurship Expo', org: 'Entrepreneurship Society', by: multi, eventType: 'Flagship Event', start: pkt(18, 11), end: pkt(18, 17), venue: 'Lawn', capacity: 450, registrationRequired: false, eventCategories: ['business', 'social-impact'], description: 'Student startups show their products to visitors and investors.', status: 'APPROVED', history: approved(multi, oss) },
+    { key: 'phd', title: 'PhD Presentation: Federated Learning', org: 'SMCS', by: smcs, eventType: 'PhD Presentation', start: pkt(5, 10), end: pkt(5, 11), venue: 'Seminar Room 2', capacity: 40, registrationRequired: false, eventCategories: ['academic'], presenterName: 'Bilal Ahmed', description: 'Progress presentation of a PhD project.', status: 'APPROVED', history: approved(smcs, dean) },
+    { key: 'quantum', title: 'Faculty Research Presentation: Quantum Algorithms', org: 'SMCS', by: smcs, eventType: 'Faculty Research Presentation', start: pkt(14, 14), end: pkt(14, 15, 30), venue: 'Auditorium 1', capacity: 150, registrationRequired: false, eventCategories: ['academic', 'tech'], speakerName: 'Dr. Kamran Yousuf', speakerDesignation: 'Professor, SMCS', description: 'An overview of recent results and open problems.', status: 'APPROVED', history: approved(smcs, dean) },
+    { key: 'cloud', title: 'Training Bootcamp: Cloud Computing', org: 'SMCS', by: smcs, eventType: 'Training Bootcamp', start: pkt(20, 9), end: pkt(20, 17), venue: 'Lab 3', capacity: 30, registrationRequired: true, eventCategories: ['tech', 'career'], description: 'A full day of hands-on cloud labs.', status: 'APPROVED', history: approved(smcs, dean) },
+    { key: 'internprep', title: 'Internship Fair Prep Session', org: 'CEDIR', by: cedir, eventType: 'Session', start: pkt(1, 12), end: pkt(1, 13), venue: 'Room B-12', capacity: 100, registrationRequired: true, eventCategories: ['career'], description: 'What recruiters look for and how to prepare.', status: 'APPROVED', history: approved(cedir, head) },
+    { key: 'mock', title: 'Interview Skills Mock Day', org: 'CEDIR', by: cedir, eventType: 'Interview', start: pkt(8, 10), end: pkt(8, 14), venue: 'Seminar Room 2', capacity: 40, registrationRequired: true, eventCategories: ['career'], description: 'Practice interviews with feedback from alumni.', status: 'APPROVED', history: approved(cedir, head) },
+    // ----- past, finished -----
+    { key: 'sql', title: 'Intro to SQL Workshop', org: 'Data Science Society', by: dss, eventType: 'Workshop', start: pkt(-3, 14), end: pkt(-3, 16), venue: 'Lab 3', capacity: 35, registrationRequired: true, attendanceEnabled: true, finalised: true, eventCategories: ['tech'], description: 'Queries, joins and a small project.', status: 'APPROVED', history: approved(dss, oss) },
+    { key: 'speaking', title: 'Startup Basics Talk', org: 'Entrepreneurship Society', by: multi, eventType: 'Session', start: pkt(-7, 16), end: pkt(-7, 18), venue: 'Room B-12', capacity: 80, registrationRequired: true, attendanceEnabled: true, finalised: true, eventCategories: ['business'], description: 'How to test an idea before building it.', status: 'APPROVED', history: approved(multi, oss) },
+    { key: 'resume', title: 'Resume Clinic', org: 'CEDIR', by: cedir, eventType: 'Workshop', start: pkt(-14, 11), end: pkt(-14, 13), venue: 'Seminar Room 2', capacity: 40, registrationRequired: true, attendanceEnabled: true, finalised: true, eventCategories: ['career'], description: 'One-to-one resume reviews.', status: 'APPROVED', history: approved(cedir, head) },
+    // ----- waiting for approval, resubmitted, drafts -----
+    { key: 'wids', title: 'Women in Data Science Meetup', org: 'Data Science Society', by: dss, eventType: 'Session', start: pkt(22, 15), end: pkt(22, 17), venue: 'Auditorium 1', capacity: 100, registrationRequired: true, eventCategories: ['tech', 'social-impact'], description: 'Talks and networking.', status: 'PENDING', history: [step(null, 'PENDING', dss, 'organiser')] },
+    { key: 'mentor', title: 'Alumni Mentorship Launch', org: 'CEDIR', by: cedir, eventType: 'Session', start: pkt(19, 12), end: pkt(19, 14), venue: 'Room B-12', capacity: 80, registrationRequired: true, eventCategories: ['career'], description: 'Meet the alumni mentors for this term.', status: 'PENDING', history: [step(null, 'PENDING', cedir, 'organiser')] },
+    { key: 'kickoff', title: 'Hackathon 2027 Kickoff', org: 'Data Science Society', by: dss, eventType: 'Flagship Event', start: pkt(25, 10), end: pkt(25, 14), venue: 'Lawn', capacity: 300, registrationRequired: true, eventCategories: ['tech'], description: 'Rules, tracks and team formation.', status: 'PENDING', history: [step(null, 'PENDING', dss, 'organiser'), step('PENDING', 'CHANGES_REQUESTED', oss, 'approver', 'Please add the prize details.'), step('CHANGES_REQUESTED', 'PENDING', dss, 'organiser', 'Prize details added.')] },
+    { key: 'draft1', title: 'Spring Workshop Series', org: 'Data Science Society', by: dss, status: 'DRAFT', history: [], draft: true, eventType: 'Workshop', capacity: 40, eventCategories: ['tech'], description: 'Still planning the dates.' },
+    { key: 'draft2', title: 'Career Week', org: 'CEDIR', by: cedir, status: 'DRAFT', history: [], draft: true, eventCategories: [] },
+  ];
+
+  const ev = {};
+  let created = 0;
+  for (const d of defs) {
+    let event = await Event.findOne({ title: d.title, organisationId: orgs[d.org]._id });
+    if (!event) {
+      event = await Event.create({
+        organisationId: orgs[d.org]._id,
+        createdBy: d.by._id,
+        title: d.title,
+        description: d.description || '',
+        eventType: d.eventType,
+        startAt: d.start,
+        endAt: d.end,
+        venueId: d.venue ? venues[d.venue]._id : null,
+        capacity: d.capacity,
+        registrationRequired: Boolean(d.registrationRequired),
+        attendanceEnabled: Boolean(d.attendanceEnabled),
+        attendanceFinalised: Boolean(d.finalised),
+        attendanceFinalisedAt: d.finalised ? new Date() : null,
+        eventCategories: d.eventCategories || [],
+        speakerName: d.speakerName || '',
+        speakerDesignation: d.speakerDesignation || '',
+        presenterName: d.presenterName || '',
+        status: d.status,
+      });
+      for (const h of d.history) {
+        await EventHistory.create({ eventId: event._id, fromStatus: h.from, toStatus: h.to, actorId: h.by._id, actorRole: h.role, comment: h.comment });
+      }
+      created += 1;
+    }
+    ev[d.key] = event;
+  }
+
+  // Existing sample events used below
+  const byTitle = async (title) => Event.findOne({ title });
+  const panel = await byTitle('AI in Industry: Panel Talk');
+  const pitchNight = await byTitle('Startup Pitch Night');
+  const facultyTalk = await byTitle('Faculty Talk: Research Trends in AI');
+  const pythonWs = await byTitle('Python for Data Analysis Workshop');
+  const thesis = await byTitle('MS Thesis Defence: Graph Neural Networks');
+  const careerWs = await byTitle('Career Skills Workshop');
+  const mixer = await byTitle('Networking Mixer');
+
+  // ----- registrations -----
+  const reg = async (event, user, status = 'ACTIVE', attended = false) => {
+    if (!event || !user) return;
+    await Registration.updateOne(
+      { eventId: event._id, userId: user._id },
+      { $setOnInsert: { status, attended, ...(status === 'CANCELLED' ? { cancelledAt: new Date() } : {}) } },
+      { upsert: true }
+    );
+  };
+  for (const e of [ev.kaggle, ev.fireside, ev.internprep, ev.bootcamp, panel]) await reg(e, s1);
+  await reg(ev.pitchclinic, s1, 'CANCELLED');
+  for (const e of [ev.kaggle, ev.fireside, ev.mock, ev.dataviz, panel, facultyTalk]) await reg(e, s2);
+  for (const e of [ev.kaggle, ev.internprep, ev.cloud]) await reg(e, s3);
+  for (const e of [ev.kaggle, ev.bootcamp]) await reg(e, s4);
+  // past events: students who came, and one who did not
+  for (const e of [ev.sql, ev.speaking, ev.resume]) {
+    await reg(e, s1, 'ACTIVE', true);
+    await reg(e, s2, 'ACTIVE', true);
+  }
+  await reg(ev.sql, s3, 'ACTIVE', false);
+  await reg(ev.speaking, s3, 'ACTIVE', true);
+
+  // ----- certificates for everyone who attended a finished event -----
+  for (const e of [ev.sql, ev.speaking, ev.resume]) {
+    const present = await Registration.find({ eventId: e._id, status: 'ACTIVE', attended: true });
+    for (const r of present) {
+      if (await Certificate.findOne({ eventId: e._id, userId: r.userId })) continue;
+      const _id = new mongoose.Types.ObjectId();
+      const issuedAt = new Date(Date.now() - 86400000);
+      await Certificate.create({ _id, eventId: e._id, userId: r.userId, certificateNo: certificateNo(issuedAt, _id), issuedAt, emailStatus: 'SENT' });
+    }
+  }
+
+  // ----- follows, favourites, reminders -----
+  const follow = async (user, orgName) =>
+    Follow.updateOne({ userId: user._id, organisationId: orgs[orgName]._id }, { $setOnInsert: { userId: user._id, organisationId: orgs[orgName]._id } }, { upsert: true });
+  for (const o of ['Data Science Society', 'Entrepreneurship Society', 'CEDIR']) await follow(s1, o);
+  for (const o of ['Data Science Society', 'SMCS']) await follow(s2, o);
+  await follow(s3, 'CEDIR');
+
+  const fav = async (user, event) => event && Favourite.updateOne({ userId: user._id, eventId: event._id }, { $setOnInsert: { userId: user._id, eventId: event._id } }, { upsert: true });
+  for (const e of [ev.kaggle, pitchNight, facultyTalk, ev.expo]) await fav(s1, e);
+  for (const e of [ev.bootcamp, ev.quantum]) await fav(s2, e);
+
+  const remind = async (user, event, offsetMinutes) =>
+    Reminder.updateOne({ userId: user._id, eventId: event._id, offsetMinutes }, { $setOnInsert: { userId: user._id, eventId: event._id, offsetMinutes } }, { upsert: true });
+  await remind(s1, ev.kaggle, 60);
+  await remind(s1, ev.kaggle, 1440);
+  await remind(s1, ev.fireside, 15);
+  await remind(s2, ev.kaggle, 60);
+
+  // ----- alerts (some read, some not) -----
+  const ago = (h) => new Date(Date.now() - h * 3600000);
+  const alert = async (user, type, title, body, event, hoursAgo, read) => {
+    if (!user) return;
+    await Notification.updateOne(
+      { userId: user._id, type, title, eventId: event ? event._id : null },
+      { $setOnInsert: { body, createdAt: ago(hoursAgo), readAt: read ? ago(hoursAgo - 1 > 0 ? hoursAgo - 1 : 0) : null } },
+      { upsert: true }
+    );
+  };
+  await alert(s1, 'NEW_EVENT', 'New event: Kaggle Night', 'Data Science Society added Kaggle Night.', ev.kaggle, 5, false);
+  await alert(s1, 'NEW_EVENT', 'New event: Founders Fireside Chat', 'Entrepreneurship Society added Founders Fireside Chat.', ev.fireside, 8, false);
+  await alert(s1, 'NEW_EVENT', 'New event: Internship Fair Prep Session', 'CEDIR added Internship Fair Prep Session.', ev.internprep, 20, false);
+  await alert(s1, 'REGISTRATION_CONFIRMED', 'You are registered: Kaggle Night', 'See you at Kaggle Night.', ev.kaggle, 30, true);
+  await alert(s1, 'REGISTRATION_CONFIRMED', 'You are registered: Founders Fireside Chat', 'See you at Founders Fireside Chat.', ev.fireside, 40, true);
+  await alert(s1, 'CERTIFICATE', 'Your certificate: Intro to SQL Workshop', 'Your certificate is ready in My events.', ev.sql, 50, true);
+  if (pythonWs) await alert(s1, 'CANCELLED', 'Event cancelled: Python for Data Analysis Workshop', 'The trainer is unavailable on this date.', pythonWs, 60, true);
+  await alert(s2, 'NEW_EVENT', 'New event: Kaggle Night', 'Data Science Society added Kaggle Night.', ev.kaggle, 6, false);
+  await alert(s2, 'REGISTRATION_CONFIRMED', 'You are registered: Kaggle Night', 'See you at Kaggle Night.', ev.kaggle, 31, true);
+  // organisers and approvers
+  await alert(dss, 'DECISION_APPROVED', 'Approved: Kaggle Night', 'Your event was approved.', ev.kaggle, 70, true);
+  await alert(dss, 'DECISION_CHANGES', 'Changes requested: Hackathon 2027 Kickoff', 'Please add the prize details.', ev.kickoff, 24, true);
+  await alert(multi, 'DECISION_APPROVED', 'Approved: Founders Fireside Chat', 'Your event was approved.', ev.fireside, 72, false);
+  if (mixer) await alert(multi, 'DECISION_REJECTED', 'Rejected: Networking Mixer', 'The date clashes with the university fair. Please choose another week.', mixer, 80, false);
+  if (careerWs) await alert(cedir, 'DECISION_CHANGES', 'Changes requested: Career Skills Workshop', 'Please add the trainer name to the description and confirm the capacity.', careerWs, 12, false);
+  await alert(oss, 'APPROVER_ALERT', 'New event waiting: Women in Data Science Meetup', 'Data Science Society submitted an event.', ev.wids, 4, false);
+  await alert(oss, 'APPROVER_ALERT', 'Resubmitted: Hackathon 2027 Kickoff', 'Data Science Society resubmitted an event.', ev.kickoff, 2, false);
+  await alert(head, 'APPROVER_ALERT', 'New event waiting: Alumni Mentorship Launch', 'CEDIR submitted an event.', ev.mentor, 3, false);
+  if (thesis) await alert(dean, 'APPROVER_ALERT', 'New event waiting: MS Thesis Defence', 'SMCS submitted an event.', thesis, 10, true);
+
+  // ----- email log, for the admin Delivery failures screen -----
+  const mail = async (to, type, subject, status, hoursAgo, error, event) => {
+    const exists = await EmailLog.findOne({ to, type, subject });
+    if (exists) return;
+    await EmailLog.create({
+      to, type, subject, status, attempts: status === 'FAILED' ? 3 : 1, lastError: error || null,
+      eventId: event ? event._id : null, createdAt: ago(hoursAgo), lastAttemptAt: ago(hoursAgo),
+    });
+  };
+  await mail(`student.test${D}`, 'NEW_EVENT', 'New event: Kaggle Night', 'SENT', 5, null, ev.kaggle);
+  await mail(`student2.test${D}`, 'NEW_EVENT', 'New event: Kaggle Night', 'SENT', 6, null, ev.kaggle);
+  await mail(`student.test${D}`, 'REGISTRATION_CONFIRMED', 'You are registered: Kaggle Night', 'SENT', 30, null, ev.kaggle);
+  await mail(`student3.test${D}`, 'NEW_EVENT', 'New event: Internship Fair Prep Session', 'FAILED', 19, 'Mail relay timed out', ev.internprep);
+  await mail(`student4.test${D}`, 'REGISTRATION_CONFIRMED', 'You are registered: Machine Learning Bootcamp', 'FAILED', 18, 'Mail relay refused the message (429)', ev.bootcamp);
+  await mail(`student2.test${D}`, 'CERTIFICATE', 'Your certificate: Resume Clinic', 'FAILED', 48, 'Mail relay timed out', ev.resume);
+
+  // registeredCount must match the ACTIVE registrations (doc 6.2)
+  const counts = await Registration.aggregate([{ $match: { status: 'ACTIVE' } }, { $group: { _id: '$eventId', n: { $sum: 1 } } }]);
+  for (const c of counts) await Event.updateOne({ _id: c._id }, { $set: { registeredCount: c.n } });
+
+  console.log(`Demo events created this run: ${created} (existing ones were skipped)`);
+}
+
 // ---------- main ----------
 
 async function main() {
@@ -483,6 +676,7 @@ async function main() {
     await seedRemovedCategory();
     await seedSampleEvents(orgs, venues, users);
     await seedRegistrationDemos(orgs, venues, users);
+    if (DEMO_DATA) await seedDemoData(orgs, venues, users);
   }
 
   console.log('--- Totals in the database ---');
