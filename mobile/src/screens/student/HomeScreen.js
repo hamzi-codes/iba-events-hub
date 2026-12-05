@@ -1,29 +1,72 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { Appbar, Badge, Text, useTheme } from 'react-native-paper';
+import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { getCategories } from '../../api/browse';
+import { getEventCategories } from '../../api/discover';
+import CalendarView from '../../components/CalendarView';
+import SegmentTabs from '../../components/SegmentTabs';
+import { useAlerts } from '../../context/AlertsContext';
 import EmptyState from '../../components/EmptyState';
 import ErrorBanner from '../../components/ErrorBanner';
 import LoadingView from '../../components/LoadingView';
 import LogoTile from '../../components/LogoTile';
-import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
 
 // Screen 5: Home (BRW-01, BRW-06). GET /categories.
 // Three cards: Societies, Schools, Departments, each with the number of organisations.
-// The search bar and the bell are Sprint 2, so they are not shown.
+// Sprint 2 adds a search bar, a bell with the unread count, a Browse / Calendar switch (D22)
+// and a "Browse by category" row of event categories (S2-01).
 const countText = (n) => `${n} ${n === 1 ? 'organisation' : 'organisations'}`;
 
 export default function HomeScreen({ navigation }) {
   const theme = useTheme();
   const { data, error, loading, refreshing, reload, refresh } = useLoad(() => getCategories(), []);
+  const eventCategories = useLoad(() => getEventCategories(), []);
+  const { unread, refreshUnread } = useAlerts();
+  const [mode, setMode] = useState('browse'); // browse | calendar
+
+  // The bell count refreshes each time Home is shown.
+  useFocusEffect(
+    useCallback(() => {
+      refreshUnread();
+    }, [refreshUnread])
+  );
 
   return (
     <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
-      <ScreenHeader title="IBA Events" />
-      {loading ? (
+      <Appbar.Header style={{ backgroundColor: theme.colors.background }}>
+        <Appbar.Content title="IBA Events" titleStyle={{ fontWeight: '700' }} />
+        <View>
+          <Appbar.Action
+            icon="bell-outline"
+            onPress={() => navigation.getParent()?.navigate('Alerts')}
+            accessibilityLabel={unread > 0 ? `Alerts, ${unread} unread` : 'Alerts'}
+            testID="home-bell"
+          />
+          {unread > 0 ? <Badge style={styles.badge}>{unread}</Badge> : null}
+        </View>
+      </Appbar.Header>
+      <Pressable
+        onPress={() => navigation.navigate('Search')}
+        accessibilityRole="search"
+        accessibilityLabel="Search events"
+        style={[styles.searchBar, { borderColor: theme.colors.outline, backgroundColor: theme.colors.surface }]}
+        testID="home-search"
+      >
+        <MaterialCommunityIcons name="magnify" size={22} color={theme.colors.onSurfaceVariant} />
+        <Text style={{ marginLeft: 8, color: theme.colors.onSurfaceVariant }}>Search events</Text>
+      </Pressable>
+      <View style={styles.switch}>
+        <SegmentTabs options={[{ key: 'browse', label: 'Browse' }, { key: 'calendar', label: 'Calendar' }]} value={mode} onChange={setMode} testIDPrefix="home-mode" />
+      </View>
+      {mode === 'calendar' ? (
+        <ScrollView contentContainerStyle={styles.content}>
+          <CalendarView onOpenEvent={(e) => navigation.navigate('EventDetails', { eventId: e.id })} />
+        </ScrollView>
+      ) : loading ? (
         <LoadingView message="Loading" />
       ) : (
         <ScrollView
@@ -34,7 +77,27 @@ export default function HomeScreen({ navigation }) {
           {data && data.length === 0 ? (
             <EmptyState message="There is nothing to browse yet. Please check back soon." testID="home-empty" />
           ) : null}
-          {data && data.length > 0 ? <Text style={styles.browseBy}>Browse by:</Text> : null}
+          {(eventCategories.data || []).length > 0 ? (
+            <View>
+              <Text style={styles.browseBy}>Browse by category:</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryRow} testID="home-categories">
+                {eventCategories.data.map((c) => (
+                  <Pressable
+                    key={c.key}
+                    onPress={() => navigation.navigate('CategoryEvents', { key: c.key, name: c.name })}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${c.name}, ${c.upcomingCount} upcoming`}
+                    style={[styles.categoryChip, { borderColor: theme.colors.outline, backgroundColor: theme.colors.surface }]}
+                    testID={`home-category-${c.key}`}
+                  >
+                    <Text style={styles.categoryName}>{c.name}</Text>
+                    <Text style={styles.categoryCount}>{`${c.upcomingCount} upcoming`}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
+          ) : null}
+          {data && data.length > 0 ? <Text style={styles.browseBy}>Browse by organisation:</Text> : null}
           {(data || []).map((category) => (
             <Pressable
               key={category.key}
@@ -65,6 +128,13 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, paddingBottom: 32 },
   browseBy: { fontSize: 16, marginBottom: 10 },
+  badge: { position: 'absolute', top: 4, right: 4 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginBottom: 8, padding: 10, borderWidth: 1, borderRadius: 6 },
+  switch: { paddingHorizontal: 16 },
+  categoryRow: { marginBottom: 14 },
+  categoryChip: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, marginRight: 8 },
+  categoryName: { fontWeight: '700' },
+  categoryCount: { fontSize: 12 },
   card: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -48,3 +48,14 @@ export const toDateString = (iso) => inPakistan(iso).format('YYYY-MM-DD');
 export const toTimeString = (iso) => inPakistan(iso).format('HH:mm');
 export const formatDateString = (dateString) => dayjs.utc(dateString).format('D MMM YYYY');
 export const formatTimeString = (timeString) => dayjs.utc(`2000-01-01 ${timeString}`).format('h:mm A');
+
+// ---- helpers for the calendar (Pakistan time) ----
+// "2026-11" for the month an event starts in, and "2026-11-24" for its day.
+export const monthKey = (value) => inPakistan(value).format('YYYY-MM');
+export const dayKey = (value) => inPakistan(value).format('YYYY-MM-DD');
+export const currentMonthKey = () => nowInPakistan().format('YYYY-MM');
+export const addMonths = (key, n) => dayjs.utc(`${key}-01`).add(n, 'month').format('YYYY-MM');
+export const monthTitle = (key) => dayjs.utc(`${key}-01`).format('MMMM YYYY');
+export const daysInMonth = (key) => dayjs.utc(`${key}-01`).daysInMonth();
+// 0 = Sunday ... 6 = Saturday, for the first day of the month
+export const firstWeekday = (key) => dayjs.utc(`${key}-01`).day();

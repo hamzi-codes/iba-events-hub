@@ -25,6 +25,7 @@ const MOCK_OVERRIDES = {
   admin: null,
   registrations: null,
   alerts: null,
+  discover: null,
 };
 
 export function mockEnabled(area) {

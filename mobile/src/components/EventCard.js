@@ -4,6 +4,7 @@ import { Text, useTheme } from 'react-native-paper';
 
 import { formatDateTime } from '../utils/dates';
 import { seatsTag } from '../utils/eventState';
+import CategoryChips from './CategoryChips';
 import StatusPill from './StatusPill';
 
 // One event row as drawn on the Organisation page: date and time with venue on the left,
@@ -41,6 +42,7 @@ export default function EventCard({ event, onPress, right, testID }) {
       </View>
       <View style={styles.middle}>
         <Text style={styles.title}>{event.title}</Text>
+        <CategoryChips categories={event.eventCategories} />
       </View>
       {tag ? <View style={styles.right}>{tag}</View> : null}
     </Pressable>
