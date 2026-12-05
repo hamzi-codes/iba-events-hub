@@ -14,6 +14,8 @@ import ScreenHeader from '../../components/ScreenHeader';
 import StatusPill from '../../components/StatusPill';
 import useLoad from '../../hooks/useLoad';
 import { formatDay, formatTime } from '../../utils/dates';
+import { useAuth } from '../../context/AuthContext';
+import { isStudentOnly } from '../../navigation/roleHome';
 import { friendlyError, registerButtonState } from '../../utils/eventState';
 import { useOffline } from '../../utils/offlineCache';
 import { addEventToPhoneCalendar } from '../../utils/phoneCalendar';
@@ -35,6 +37,8 @@ function InfoRow({ label, value, testID }) {
 export default function EventDetailsScreen({ navigation, route }) {
   const theme = useTheme();
   const { eventId } = route.params;
+  const { user } = useAuth();
+  const studentOnly = isStudentOnly(user); // others only view the event
   const { data: event, error, loading, refreshing, reload, refresh } = useLoad(() => getEvent(eventId), [eventId]);
 
   const [busy, setBusy] = useState(false);
@@ -125,6 +129,7 @@ export default function EventDetailsScreen({ navigation, route }) {
                 <Text variant="titleLarge" style={[styles.title, styles.flex]} testID="event-title">
                   {event.title}
                 </Text>
+                {studentOnly ? (
                 <IconButton
                   icon={event.isFavourite ? 'heart' : 'heart-outline'}
                   iconColor={event.isFavourite ? theme.colors.error : undefined}
@@ -133,6 +138,7 @@ export default function EventDetailsScreen({ navigation, route }) {
                   accessibilityLabel={event.isFavourite ? 'Remove from favourites' : 'Add to favourites'}
                   testID="favourite-button"
                 />
+                ) : null}
               </View>
               <InfoRow label="Organiser" value={event.organisationName} />
               <InfoRow label="Type" value={event.eventType} />
@@ -158,6 +164,8 @@ export default function EventDetailsScreen({ navigation, route }) {
               {event.presenterName ? <InfoRow label="Presenter" value={event.presenterName} /> : null}
               {event.thesisTitle ? <InfoRow label="Thesis" value={event.thesisTitle} /> : null}
               {event.supervisorName ? <InfoRow label="Supervisor" value={event.supervisorName} /> : null}
+              {studentOnly ? (
+                <>
               <ErrorBanner message={actionError} testID="register-error" />
               {info ? <Text style={styles.info} testID="event-info">{info}</Text> : null}
               <Button
@@ -172,7 +180,9 @@ export default function EventDetailsScreen({ navigation, route }) {
                 {button.label}
               </Button>
               {offline ? <Text style={styles.info} testID="offline-reason">No internet. Register and cancel need a connection.</Text> : null}
-              {event.status === 'APPROVED' && new Date(event.startAt) > new Date() ? (
+                </>
+              ) : null}
+              {studentOnly && event.status === 'APPROVED' && new Date(event.startAt) > new Date() ? (
                 <View style={styles.actions}>
                   <Button mode="outlined" icon="bell-outline" onPress={openReminders} style={styles.flex} testID="remind-button">
                     Remind me
