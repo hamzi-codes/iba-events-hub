@@ -1,9 +1,10 @@
-const { Event, Organisation, Registration } = require('../models');
+const { Event, Organisation } = require('../models');
 const { CATEGORIES } = require('../models/Organisation');
 const { ApiError } = require('../middleware/errorHandler');
 const { visibleTo } = require('../utils/eventQueries');
 const { EVENT_POPULATE, serializeEvent } = require('../utils/serializers');
 const { loadActiveCategories, categoriesForEvent } = require('../services/eventCategories');
+const { loadViewerExtras } = require('../utils/viewer');
 
 const PKT = '+05:00'; // Pakistan time, no daylight saving
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -97,11 +98,10 @@ async function search(req, res, next) {
 
   const events = await Event.find({ $and: and }).sort({ startAt: 1, _id: 1 }).limit(100).populate(EVENT_POPULATE);
   const categories = await loadActiveCategories();
-  const regs = await Registration.find({ userId: req.user._id, eventId: { $in: events.map((e) => e._id) } }).lean();
-  const mine = new Map(regs.map((r) => [String(r.eventId), { status: r.status, registeredAt: r.registeredAt.toISOString() }]));
+  const extras = await loadViewerExtras(req.user._id, events.map((e) => e._id));
   res.json({
     total: events.length,
-    items: events.map((e) => serializeEvent(e, undefined, categories, { myRegistration: mine.get(String(e._id)) })),
+    items: events.map((e) => serializeEvent(e, undefined, categories, extras(e))),
   });
 }
 
