@@ -153,7 +153,7 @@ export async function getEventTypes(category) {
 }
 
 // GET /events/conflict-check
-export async function getConflict({ venueId, startAt, endAt, excludeEventId }) {
+export async function getConflict({ venueId, startAt, endAt, excludeEventId, capacity }) {
   await delay(300);
   await requireOrganiser();
   if (!venueId || Number.isNaN(Date.parse(startAt)) || Number.isNaN(Date.parse(endAt))) {
@@ -172,7 +172,35 @@ export async function getConflict({ venueId, startAt, endAt, excludeEventId }) {
       endAt: clash.endAt,
       status: clash.status,
     },
+    alternatives: alternativesFor({ venueId, startAt, endAt, excludeEventId, clash, capacity }),
   };
+}
+
+// The same three kinds the server offers (SB2-35): later at the same venue, the same time at
+// another venue, earlier at the same venue. Same Pakistan day, in the future, at most 3.
+function alternativesFor({ venueId, startAt, endAt, excludeEventId, clash, capacity }) {
+  const STEP = 30 * 60 * 1000;
+  const length = Date.parse(endAt) - Date.parse(startAt);
+  const here = findVenue(venueId);
+  const make = (type, venue, s) => ({ type, venueId: venue.id, venueName: venue.name, startAt: new Date(s).toISOString(), endAt: new Date(s + length).toISOString() });
+  const free = (id, s) => s > Date.now() && isSamePakistanDay(new Date(s).toISOString(), new Date(s + length).toISOString()) && !findClash({ venueId: id, startAt: new Date(s).toISOString(), endAt: new Date(s + length).toISOString(), excludeId: excludeEventId });
+  const walk = (first, dir) => {
+    for (let i = 0; i < 12; i += 1) {
+      const s = first + dir * i * STEP;
+      if (s <= Date.now() || !isSamePakistanDay(new Date(s).toISOString(), new Date(s + length).toISOString())) return null;
+      if (free(venueId, s)) return s;
+    }
+    return null;
+  };
+  const out = [];
+  const later = walk(Date.parse(clash.endAt), 1);
+  if (later !== null) out.push(make('LATER_SAME_VENUE', here, later));
+  VENUES.filter((v) => v.isActive && v.id !== venueId && (!capacity || v.capacity >= capacity)).forEach((v) => {
+    if (out.length < 2 && free(v.id, Date.parse(startAt))) out.push(make('OTHER_VENUE', v, Date.parse(startAt)));
+  });
+  const earlier = walk(Date.parse(clash.startAt) - length, -1);
+  if (earlier !== null && out.length < 3) out.push(make('EARLIER_SAME_VENUE', here, earlier));
+  return out.slice(0, 3);
 }
 
 // POST /events

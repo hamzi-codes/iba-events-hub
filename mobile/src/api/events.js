@@ -19,11 +19,13 @@ export async function getEvent(id) {
 // ---- Organiser endpoints (Master Document 6.4) ----
 const asList = (data, key) => (Array.isArray(data) ? data : (data && data[key]) || []);
 
-// GET /events/conflict-check -> { conflict: false } or { conflict: true, clashingEvent }
-export async function getConflict({ venueId, startAt, endAt, excludeEventId }) {
-  if (useMock()) return mock2.getConflict({ venueId, startAt, endAt, excludeEventId });
+// GET /events/conflict-check -> { conflict: false } or { conflict: true, clashingEvent, alternatives }
+// alternatives: up to 3 of { type, venueId, venueName, startAt, endAt } (SB2-35, may be missing or empty).
+export async function getConflict({ venueId, startAt, endAt, excludeEventId, capacity }) {
+  if (useMock()) return mock2.getConflict({ venueId, startAt, endAt, excludeEventId, capacity });
   const params = { venueId, startAt, endAt };
   if (excludeEventId) params.excludeEventId = excludeEventId;
+  if (Number.isInteger(capacity) && capacity > 0) params.capacity = capacity;
   const { data } = await client.get('/events/conflict-check', { params });
   return data;
 }
