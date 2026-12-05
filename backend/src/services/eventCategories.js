@@ -73,7 +73,56 @@ function categoriesOnEdit(storedKeys, newKeys, activeCategories) {
   return same ? storedKeys || [] : newKeys;
 }
 
+// PUT /admin/settings (doc 6.14). current: the stored list. incoming: the list the admin sent,
+// items { key?, name, isActive }. Returns { categories } or { error }.
+function mergeCategoryEdit(current, incoming) {
+  if (!Array.isArray(incoming) || incoming.some((c) => !c || typeof c !== 'object' || Array.isArray(c))) {
+    return { error: 'Send the categories as a list.' };
+  }
+  const existing = new Map((current || []).map((c) => [c.key, c]));
+  const out = [];
+  const usedKeys = new Set();
+  const usedNames = new Set();
+
+  for (const item of incoming) {
+    const name = typeof item.name === 'string' ? item.name.trim() : '';
+    if (name.length < 2 || name.length > 30) return { error: 'A category name needs 2 to 30 characters.' };
+    if (item.isActive !== undefined && typeof item.isActive !== 'boolean') return { error: 'isActive must be true or false.' };
+    const isActive = item.isActive === undefined ? true : item.isActive;
+    if (usedNames.has(name.toLowerCase())) return { error: 'Two categories have the same name.' };
+    usedNames.add(name.toLowerCase());
+
+    let key = item.key;
+    if (key !== undefined) {
+      if (typeof key !== 'string' || !existing.has(key)) return { error: 'One of the categories has an unknown key.' };
+    } else {
+      // A new item. If a removed category already has this name, bring that one back.
+      const same = (current || []).find((c) => c.name.toLowerCase() === name.toLowerCase());
+      if (same) {
+        if (same.isActive) return { error: 'A category with this name already exists.' };
+        key = same.key;
+      } else {
+        const base = slugify(name) || 'category';
+        key = base;
+        for (let n = 2; existing.has(key) || usedKeys.has(key); n += 1) key = `${base}-${n}`;
+      }
+    }
+    if (usedKeys.has(key)) return { error: 'A category was sent twice.' };
+    usedKeys.add(key);
+    out.push({ key, name, isActive });
+  }
+
+  // Every saved key must come back, so a category cannot disappear by mistake.
+  if ((current || []).some((c) => !usedKeys.has(c.key))) {
+    return { error: 'Send every saved category back. Use isActive false to remove one.' };
+  }
+  // Same name as another saved category (a rename onto an existing name) is caught above.
+  if (out.filter((c) => c.isActive).length > MAX_ACTIVE) return { error: `At most ${MAX_ACTIVE} categories can be active.` };
+  return { categories: out };
+}
+
 module.exports = {
+  mergeCategoryEdit,
   MAX_PER_EVENT,
   MAX_ACTIVE,
   SEED_CATEGORIES,
