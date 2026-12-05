@@ -245,8 +245,25 @@ export const canSeeHistory = (user, ev) =>
 
 export const canSeeEvent = (user, ev) => isPublic(ev) || canSeeHistory(user, ev);
 
+// ---- Registrations (Sprint 2, doc 6.2) ----
+// { eventId, userId, status: 'ACTIVE' | 'CANCELLED', registeredAt, cancelledAt }
+export const registrations = [
+  { eventId: 'ev-1', userId: 'u-stu1', status: 'ACTIVE', registeredAt: at(-1, 12), cancelledAt: null },
+  { eventId: 'ev-1', userId: 'u-stu2', status: 'ACTIVE', registeredAt: at(-1, 13), cancelledAt: null },
+  { eventId: 'ev-2', userId: 'u-stu1', status: 'CANCELLED', registeredAt: at(-2, 9), cancelledAt: at(-1, 9) },
+];
+export const registeredCountFor = (eventId) =>
+  registrations.filter((r) => r.eventId === eventId && r.status === 'ACTIVE').length;
+export const findRegistration = (eventId, userId) =>
+  registrations.find((r) => r.eventId === eventId && r.userId === userId) || null;
+// Empty (null) when registration is not required.
+export const seatsLeftFor = (ev) =>
+  ev.registrationRequired && ev.capacity != null ? Math.max(0, ev.capacity - registeredCountFor(ev.id)) : null;
+
 // Turn a stored event into the Event object from Section 6.1.
-export function toEventObject(ev, { withHistory = false } = {}) {
+// Pass userId to get that user's myRegistration.
+export function toEventObject(ev, { withHistory = false, userId = null } = {}) {
+  const mine = userId ? findRegistration(ev.id, userId) : null;
   const organisation = findOrg(ev.organisationId);
   const place = ev.venueId ? findVenue(ev.venueId) : null;
   const result = {
@@ -263,6 +280,9 @@ export function toEventObject(ev, { withHistory = false } = {}) {
     venue: place ? { id: place.id, name: place.name, capacity: place.capacity } : null,
     capacity: ev.capacity,
     registrationRequired: ev.registrationRequired,
+    registeredCount: registeredCountFor(ev.id),
+    seatsLeft: seatsLeftFor(ev),
+    myRegistration: mine ? { status: mine.status, registeredAt: mine.registeredAt } : null,
     attendanceEnabled: ev.attendanceEnabled,
     speakerName: ev.speakerName,
     speakerDesignation: ev.speakerDesignation,

@@ -1,15 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { Button, Text, useTheme } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { getEvent } from '../../api/events';
+import { cancelRegistration, registerForEvent } from '../../api/registrations';
 import ErrorBanner from '../../components/ErrorBanner';
 import LoadingView from '../../components/LoadingView';
 import ScreenHeader from '../../components/ScreenHeader';
 import StatusPill from '../../components/StatusPill';
 import useLoad from '../../hooks/useLoad';
 import { formatDay, formatTime } from '../../utils/dates';
+import { friendlyError, registerButtonState } from '../../utils/eventState';
 
 // Screen 8: Event details (BRW-05, 06). GET /events/:id.
 // Title, organiser, type, date, start and end, venue, capacity, speaker (only if present),
@@ -30,6 +32,26 @@ export default function EventDetailsScreen({ navigation, route }) {
   const { eventId } = route.params;
   const { data: event, error, loading, refreshing, reload, refresh } = useLoad(() => getEvent(eventId), [eventId]);
 
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState(null);
+
+  // Register or cancel, then load the event again so seats and the button are right.
+  async function handleRegister(action) {
+    if (busy) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      if (action === 'register') await registerForEvent(eventId);
+      else await cancelRegistration(eventId);
+    } catch (e) {
+      setActionError(friendlyError(e)); // e.g. "This event is now full."
+    } finally {
+      setBusy(false);
+      refresh();
+    }
+  }
+
+  const button = event ? registerButtonState(event) : null;
   const speaker = event && event.speakerName ? [event.speakerName, event.speakerDesignation].filter(Boolean).join(', ') : null;
 
   return (
@@ -61,10 +83,25 @@ export default function EventDetailsScreen({ navigation, route }) {
               <InfoRow label="Date" value={`${formatDay(event.startAt)} · ${formatTime(event.startAt)} - ${formatTime(event.endAt)}`} />
               <InfoRow label="Venue" value={event.isOnline ? 'Online' : event.venue?.name || ''} />
               <InfoRow label="Capacity" value={event.capacity != null ? String(event.capacity) : ''} />
+              {event.registrationRequired && event.seatsLeft != null ? (
+                <InfoRow label="Seats left" value={`${event.seatsLeft} of ${event.capacity}`} testID="event-seats-left" />
+              ) : null}
               {speaker ? <InfoRow label="Speaker" value={speaker} testID="event-speaker" /> : null}
               {event.presenterName ? <InfoRow label="Presenter" value={event.presenterName} /> : null}
               {event.thesisTitle ? <InfoRow label="Thesis" value={event.thesisTitle} /> : null}
               {event.supervisorName ? <InfoRow label="Supervisor" value={event.supervisorName} /> : null}
+              <ErrorBanner message={actionError} testID="register-error" />
+              <Button
+                mode="contained"
+                onPress={() => handleRegister(button.action)}
+                disabled={button.disabled || busy}
+                loading={busy}
+                style={styles.registerButton}
+                contentStyle={styles.registerContent}
+                testID="register-button"
+              >
+                {button.label}
+              </Button>
               {event.description ? (
                 <View style={styles.descriptionBox}>
                   <Text style={styles.descriptionLabel}>Description</Text>
@@ -88,6 +125,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', paddingVertical: 5 },
   label: { width: 96 },
   value: { flex: 1 },
+  registerButton: { marginTop: 16 },
+  registerContent: { height: 46 },
   descriptionBox: { marginTop: 16 },
   descriptionLabel: { fontWeight: '700', marginBottom: 4 },
 });

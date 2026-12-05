@@ -18,6 +18,7 @@ import { formatDay, formatTime } from '../../utils/dates';
 // Status, the details, the history timeline (who, role, when, comment), then
 //   Edit and Resubmit  (only when Changes Requested)
 //   Cancel Event       (Pending, Changes Requested or Approved) -> screen 15, the cancel sheet
+// Sprint 2 adds the Registrations button on an approved event that needs registration (S2-15).
 // No Duplicate in Sprint 1.
 const NOTICES = {
   submitted: 'Submitted for approval. The event stays hidden from students until it is approved.',
@@ -73,6 +74,7 @@ export default function SubmissionDetailScreen({ navigation, route }) {
               <InfoRow label="When" value={`${formatDay(event.startAt)} · ${formatTime(event.startAt)} - ${formatTime(event.endAt)}`} />
               <InfoRow label="Venue" value={event.isOnline ? 'Online' : event.venue?.name} />
               <InfoRow label="Capacity" value={event.capacity != null ? String(event.capacity) : ''} />
+              {event.registrationRequired ? <InfoRow label="Registered" value={String(event.registeredCount || 0)} /> : null}
               <InfoRow label="Speaker" value={speaker} />
               <InfoRow label="Presenter" value={event.presenterName} />
               <InfoRow label="Thesis" value={event.thesisTitle} />
@@ -81,6 +83,18 @@ export default function SubmissionDetailScreen({ navigation, route }) {
               <Text style={styles.heading}>History</Text>
               <HistoryTimeline history={event.history || []} currentUserId={user?.id} />
 
+              {approved && event.registrationRequired ? (
+                <Button
+                  mode="outlined"
+                  icon="account-multiple-outline"
+                  onPress={() => navigation.navigate('RegistrationsList', { eventId, title: event.title })}
+                  style={styles.button}
+                  contentStyle={styles.buttonContent}
+                  testID="open-registrations"
+                >
+                  {`Registrations (${event.registeredCount || 0})`}
+                </Button>
+              ) : null}
               {canEdit ? (
                 <Button mode="outlined" onPress={() => navigation.navigate('EditEvent', { eventId })} style={styles.button} contentStyle={styles.buttonContent} testID="edit-resubmit">
                   Edit and Resubmit
