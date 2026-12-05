@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import LoadingView from '../components/LoadingView';
 import { useAuth } from '../context/AuthContext';
+import FollowOrganisationsScreen from '../screens/student/FollowOrganisationsScreen';
+import { getFlag, setFlag } from '../utils/localFlag';
 import AdminTabs from './AdminTabs';
 import ApproverTabs from './ApproverTabs';
 import AuthStack from './AuthStack';
@@ -20,12 +22,36 @@ const TABS = { AdminTabs, ApproverTabs, MultiRoleTabs, OrganiserTabs, StudentTab
 // entries inside the logged-in branch as they are built.
 export default function RootNavigator() {
   const { user, booting } = useAuth();
+  // "follow" is the one-time Follow organisations screen after the first login (S2-10).
+  // The phone remembers per user that it was shown, so it never comes back after Continue or Skip.
+  const [followState, setFollowState] = useState('unknown'); // unknown | show | done
 
-  if (booting) return <LoadingView message="Loading IBA Events Hub" />;
+  useEffect(() => {
+    let active = true;
+    if (!user) {
+      setFollowState('unknown');
+      return undefined;
+    }
+    getFlag(`followShown.${user.id}`).then((shown) => {
+      if (active) setFollowState(shown ? 'done' : 'show');
+    });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  async function finishFollow() {
+    await setFlag(`followShown.${user.id}`, true);
+    setFollowState('done');
+  }
+
+  if (booting || (user && followState === 'unknown')) return <LoadingView message="Loading IBA Events Hub" />;
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      {user ? (
+      {user && followState === 'show' ? (
+        <Stack.Screen name="FollowOrganisations">{() => <FollowOrganisationsScreen onDone={finishFollow} />}</Stack.Screen>
+      ) : user ? (
         <Stack.Screen name="Main" component={TABS[getHomeRoute(user)]} />
       ) : (
         <Stack.Screen name="Auth" component={AuthStack} />

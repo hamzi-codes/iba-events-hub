@@ -245,6 +245,18 @@ export const canSeeHistory = (user, ev) =>
 
 export const canSeeEvent = (user, ev) => isPublic(ev) || canSeeHistory(user, ev);
 
+// ---- Follows and notifications (Sprint 2) ----
+// follows: 'userId|organisationId' strings
+export const follows = new Set(['u-stu1|org-dss']);
+export const isFollowing = (userId, organisationId) => follows.has(`${userId}|${organisationId}`);
+
+// { id, userId, type, title, body, eventId, readAt, createdAt }
+export const notifications = [
+  { id: 'n-1', userId: 'u-stu1', type: 'REGISTRATION_CONFIRMED', title: 'You are registered: AI in Industry: Panel Talk', body: 'You are registered for AI in Industry: Panel Talk. See you there!', eventId: 'ev-1', readAt: null, createdAt: at(-1, 12) },
+  { id: 'n-2', userId: 'u-stu1', type: 'NEW_EVENT', title: 'New event: Intro to Machine Learning Workshop', body: 'Data Science Society has a new event: Intro to Machine Learning Workshop.', eventId: 'ev-2', readAt: at(-2, 9), createdAt: at(-3, 10) },
+  { id: 'n-3', userId: 'u-dss', type: 'DECISION_APPROVED', title: 'Your event was approved: AI in Industry: Panel Talk', body: 'OSS Approver approved AI in Industry: Panel Talk.', eventId: 'ev-1', readAt: null, createdAt: at(-4, 15) },
+];
+
 // ---- Registrations (Sprint 2, doc 6.2) ----
 // { eventId, userId, status: 'ACTIVE' | 'CANCELLED', registeredAt, cancelledAt }
 export const registrations = [
