@@ -6,6 +6,7 @@ import EditEventScreen from '../screens/organiser/EditEventScreen';
 import NewEventBasicsScreen from '../screens/organiser/NewEventBasicsScreen';
 import NewEventDetailsScreen from '../screens/organiser/NewEventDetailsScreen';
 import NewEventReviewScreen from '../screens/organiser/NewEventReviewScreen';
+import RegistrationsListScreen from '../screens/organiser/RegistrationsListScreen';
 import SubmissionDetailScreen from '../screens/organiser/SubmissionDetailScreen';
 import SubmissionsScreen from '../screens/organiser/SubmissionsScreen';
 
@@ -22,6 +23,7 @@ export default function SubmissionsStack() {
         <Stack.Screen name="SubmissionsHome" component={SubmissionsScreen} />
         <Stack.Screen name="SubmissionDetail" component={SubmissionDetailScreen} />
         <Stack.Screen name="EditEvent" component={EditEventScreen} />
+        <Stack.Screen name="RegistrationsList" component={RegistrationsListScreen} />
         <Stack.Screen name="NewEventBasics" component={NewEventBasicsScreen} />
         <Stack.Screen name="NewEventDetails" component={NewEventDetailsScreen} />
         <Stack.Screen name="NewEventReview" component={NewEventReviewScreen} />

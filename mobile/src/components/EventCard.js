@@ -3,16 +3,27 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 
 import { formatDateTime } from '../utils/dates';
+import { seatsTag } from '../utils/eventState';
 import StatusPill from './StatusPill';
 
 // One event row as drawn on the Organisation page: date and time with venue on the left,
 // the event name next to it, and a label on the right. The label shows the status for
 // anything that is not Approved, so a cancelled event is clearly marked (FR-BRW-06).
-// The "Slots left / Full" tags are Sprint 2.
+// Sprint 2: approved upcoming events also show "N slots left", "Full" or "No sign-up required".
 export default function EventCard({ event, onPress, right, testID }) {
   const theme = useTheme();
   const place = event.isOnline ? 'Online' : event.venue?.name || '';
-  const tag = right !== undefined ? right : event.status !== 'APPROVED' ? <StatusPill status={event.status} /> : null;
+  const seats = seatsTag(event);
+  const tag =
+    right !== undefined ? (
+      right
+    ) : event.status !== 'APPROVED' ? (
+      <StatusPill status={event.status} />
+    ) : seats ? (
+      <Text style={[styles.seats, seats === 'Full' && { color: theme.colors.error }]} testID="event-seats-tag">
+        {seats}
+      </Text>
+    ) : null;
   return (
     <Pressable
       onPress={onPress}
@@ -49,5 +60,6 @@ const styles = StyleSheet.create({
   middle: { flex: 1.3, paddingHorizontal: 8 },
   right: { marginLeft: 4, maxWidth: 90 },
   small: { fontSize: 12 },
+  seats: { fontSize: 12, textAlign: 'right' },
   title: { fontSize: 15, fontWeight: '700' },
 });

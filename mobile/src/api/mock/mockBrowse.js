@@ -69,7 +69,7 @@ export async function getOrganisationEvents(id, { when = 'upcoming' } = {}) {
   return events
     .filter((ev) => ev.organisationId === id && canSeeEvent(user, ev) && isUpcoming(ev.endAt) === wantUpcoming)
     .sort((a, b) => (wantUpcoming ? new Date(a.startAt) - new Date(b.startAt) : new Date(b.startAt) - new Date(a.startAt)))
-    .map((ev) => toEventObject(ev));
+    .map((ev) => toEventObject(ev, { userId: user.id }));
 }
 
 // GET /events/:id  (anything the caller may not see is a 404, BR-01)
@@ -78,5 +78,5 @@ export async function getEvent(id) {
   const user = await getCurrentUser();
   const ev = events.find((item) => item.id === id);
   if (!ev || !canSeeEvent(user, ev)) throw notFound('event');
-  return toEventObject(ev, { withHistory: canSeeHistory(user, ev) });
+  return toEventObject(ev, { withHistory: canSeeHistory(user, ev), userId: user.id });
 }
