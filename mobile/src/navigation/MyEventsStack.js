@@ -1,6 +1,7 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import CategoryEventsScreen from '../screens/student/CategoryEventsScreen';
 import EventDetailsScreen from '../screens/student/EventDetailsScreen';
 import MyEventsScreen from '../screens/student/MyEventsScreen';
 
@@ -12,6 +13,7 @@ export default function MyEventsStack() {
     <Stack.Navigator initialRouteName="MyEventsHome" screenOptions={{ headerShown: false }}>
       <Stack.Screen name="MyEventsHome" component={MyEventsScreen} />
       <Stack.Screen name="EventDetails" component={EventDetailsScreen} />
+      <Stack.Screen name="CategoryEvents" component={CategoryEventsScreen} />
     </Stack.Navigator>
   );
 }

@@ -5,6 +5,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { getEvent } from '../../api/events';
 import { cancelRegistration, registerForEvent } from '../../api/registrations';
+import CategoryChips from '../../components/CategoryChips';
 import ErrorBanner from '../../components/ErrorBanner';
 import LoadingView from '../../components/LoadingView';
 import ScreenHeader from '../../components/ScreenHeader';
@@ -80,6 +81,18 @@ export default function EventDetailsScreen({ navigation, route }) {
               </Text>
               <InfoRow label="Organiser" value={event.organisationName} />
               <InfoRow label="Type" value={event.eventType} />
+              {event.eventCategories && event.eventCategories.length > 0 ? (
+                <View style={styles.row}>
+                  <Text style={[styles.label, { color: theme.colors.onSurfaceVariant }]}>Category</Text>
+                  <View style={styles.value}>
+                    <CategoryChips
+                      categories={event.eventCategories}
+                      onPress={(c) => navigation.navigate('CategoryEvents', { key: c.key, name: c.name })}
+                      testID="event-categories"
+                    />
+                  </View>
+                </View>
+              ) : null}
               <InfoRow label="Date" value={`${formatDay(event.startAt)} · ${formatTime(event.startAt)} - ${formatTime(event.endAt)}`} />
               <InfoRow label="Venue" value={event.isOnline ? 'Online' : event.venue?.name || ''} />
               <InfoRow label="Capacity" value={event.capacity != null ? String(event.capacity) : ''} />

@@ -245,6 +245,32 @@ export const canSeeHistory = (user, ev) =>
 
 export const canSeeEvent = (user, ev) => isPublic(ev) || canSeeHistory(user, ev);
 
+// ---- Event categories (Sprint 2, doc 6.14). Not the same as the organisation category. ----
+export const EVENT_CATEGORIES = [
+  { key: 'tech', name: 'Tech' },
+  { key: 'business', name: 'Business' },
+  { key: 'career', name: 'Career' },
+  { key: 'academic', name: 'Academic' },
+  { key: 'sports', name: 'Sports' },
+  { key: 'cultural', name: 'Cultural' },
+  { key: 'social-impact', name: 'Social Impact' },
+  { key: 'health-and-wellbeing', name: 'Health and Wellbeing' },
+];
+// Which sample events carry which category keys (the rest have none).
+const EVENT_CATEGORY_KEYS = {
+  'ev-1': ['tech', 'career'],
+  'ev-2': ['tech'],
+  'ev-3': ['tech'],
+  'ev-8': ['business', 'career'],
+  'ev-9': ['career'],
+  'ev-10': ['academic'],
+  'ev-11': ['career', 'business'],
+  'ev-13': ['cultural'],
+  'ev-14': ['business', 'social-impact', 'health-and-wellbeing'],
+};
+export const categoriesForEvent = (eventId) =>
+  EVENT_CATEGORIES.filter((c) => (EVENT_CATEGORY_KEYS[eventId] || []).includes(c.key));
+
 // ---- Follows and notifications (Sprint 2) ----
 // follows: 'userId|organisationId' strings
 export const follows = new Set(['u-stu1|org-dss']);
@@ -296,6 +322,7 @@ export function toEventObject(ev, { withHistory = false, userId = null } = {}) {
     seatsLeft: seatsLeftFor(ev),
     myRegistration: mine ? { status: mine.status, registeredAt: mine.registeredAt } : null,
     attendanceEnabled: ev.attendanceEnabled,
+    eventCategories: categoriesForEvent(ev.id),
     speakerName: ev.speakerName,
     speakerDesignation: ev.speakerDesignation,
     presenterName: ev.presenterName,
