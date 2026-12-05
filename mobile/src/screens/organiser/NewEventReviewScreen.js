@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 
 import { getOrganisation } from '../../api/browse';
+import { getEventCategories } from '../../api/discover';
 import { createEvent } from '../../api/events';
 import ConflictBanner from '../../components/ConflictBanner';
 import ErrorBanner from '../../components/ErrorBanner';
@@ -26,6 +27,9 @@ export default function NewEventReviewScreen({ navigation }) {
   const organisation = useLoad(() => getOrganisation(form.organisationId), [form.organisationId]);
   const approvers = (organisation.data?.approvers || []).map((a) => a.fullName);
   const goesTo = approvers.length ? approvers.join(', ') : 'the approving authority';
+
+  const categories = useLoad(() => getEventCategories(), []);
+  const categoryNames = (form.eventCategories || []).map((key) => ((categories.data || []).find((c) => c.key === key) || { name: key }).name);
 
   const startIso = toUtcIso(form.date, form.startTime);
   const endIso = toUtcIso(form.date, form.endTime);
@@ -71,6 +75,7 @@ export default function NewEventReviewScreen({ navigation }) {
         <View style={[styles.box, { borderColor: theme.colors.outline }]}>
           <InfoRow label="Organiser" value={form.organisationName} />
           <InfoRow label="Type" value={form.eventType} />
+          <InfoRow label="Category" value={categoryNames.length ? categoryNames.join(', ') : 'No category'} testID="review-categories" />
           <InfoRow label="When" value={`${formatDay(startIso)} · ${formatTime(startIso)} - ${formatTime(endIso)}`} />
           <InfoRow label="Venue" value={form.venueChoice === ONLINE ? 'Online' : form.venueName} />
           <InfoRow label="Capacity" value={form.capacity} />

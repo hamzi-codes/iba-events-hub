@@ -17,6 +17,7 @@ export const EMPTY_FORM = {
   organisationName: '',
   category: '',
   eventType: '',
+  eventCategories: [], // keys of the event categories (topics), 0 to 3
   title: '',
   description: '',
   date: '', // "2026-11-24"
@@ -103,6 +104,7 @@ export function buildPayload(form) {
     capacity: Number(form.capacity),
     registrationRequired: !!form.registrationRequired,
     attendanceEnabled: !!form.attendanceEnabled,
+    eventCategories: form.eventCategories || [],
   };
   if (form.venueChoice === ONLINE) payload.isOnline = true;
   else payload.venueId = form.venueChoice;
@@ -128,6 +130,7 @@ export function formFromEvent(event) {
     organisationName: event.organisationName,
     category: event.category,
     eventType: event.eventType,
+    eventCategories: (event.eventCategories || []).map((c) => c.key),
     title: event.title,
     description: event.description || '',
     date: toDateString(event.startAt),
@@ -160,6 +163,7 @@ export const mapServerFields = (fields = {}) => {
 export const FIELD_LABELS = {
   organisationId: 'Organisation',
   eventType: 'Event type',
+  eventCategories: 'Category',
   title: 'Title',
   description: 'Description',
   date: 'Date',
@@ -175,4 +179,4 @@ export const FIELD_LABELS = {
 };
 
 // Fields that live on step 1, so errors can send the user to the right step.
-export const STEP1_FIELDS = ['organisationId', 'eventType', 'title', 'description'];
+export const STEP1_FIELDS = ['organisationId', 'eventType', 'eventCategories', 'title', 'description'];

@@ -21,7 +21,16 @@ export function EventFormProvider({ children }) {
     setEditingId(event.id);
   }, []);
 
-  const value = useMemo(() => ({ form, patch, editingId, startNew, startEdit }), [form, patch, editingId, startNew, startEdit]);
+  // Duplicate (S2-19): the same details and categories, with date and times left empty.
+  const startDuplicate = useCallback((event) => {
+    setForm({ ...formFromEvent(event), date: '', startTime: '', endTime: '' });
+    setEditingId(null);
+  }, []);
+
+  const value = useMemo(
+    () => ({ form, patch, editingId, startNew, startEdit, startDuplicate }),
+    [form, patch, editingId, startNew, startEdit, startDuplicate]
+  );
   return <EventFormContext.Provider value={value}>{children}</EventFormContext.Provider>;
 }
 

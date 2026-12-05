@@ -1,6 +1,7 @@
 import React from 'react';
 
 import DropdownField from '../DropdownField';
+import CategoryPicker from '../CategoryPicker';
 import FormField from '../FormField';
 
 // Organisation (only when the user is linked to several), event type, title, description.
@@ -34,6 +35,7 @@ export default function BasicsFields({ form, change, errors, organisations, even
         onChange={(value) => change({ eventType: value })}
         testID="field-eventType"
       />
+      <CategoryPicker value={form.eventCategories || []} onChange={(eventCategories) => change({ eventCategories })} error={errors.eventCategories} />
       <FormField
         label="Title"
         placeholder="Title"
