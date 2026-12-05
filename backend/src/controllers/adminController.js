@@ -7,6 +7,7 @@ const { ApiError } = require('../middleware/errorHandler');
 const { EVENT_POPULATE, serializeEvent, serializeUser } = require('../utils/serializers');
 const { loadActiveCategories } = require('../services/eventCategories');
 const { lockedTypeError } = require('../services/eventRules');
+const { mergeCategoryEdit } = require('../services/eventCategories');
 const { loadHistory } = require('../utils/eventQueries');
 
 const AFFILIATION_POPULATE = { path: 'affiliations.organisationId', select: 'name category' };
@@ -329,7 +330,7 @@ async function listEvents(req, res) {
   if (search !== undefined && (typeof search !== 'string' || search.length > 100)) fields.search = 'Enter up to 100 characters.';
   if (Object.keys(fields).length) throw fieldError(fields);
 
-  const filter = {};
+  const filter = { $and: [{ status: { $ne: 'DRAFT' } }] }; // drafts stay private to their organisers
   if (status) filter.status = status;
   if (search && search.trim()) {
     const rx = new RegExp(escapeRegex(search.trim()), 'i');
@@ -346,14 +347,25 @@ async function listEvents(req, res) {
 
 const DOMAIN_RX = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
 
-function settingsJson(s) {
+function settingsJson(s, eventCounts) {
   const types = (s && s.eventTypes) || {};
   return {
+    eventCategories: ((s && s.eventCategories) || []).map((c) => ({
+      key: c.key,
+      name: c.name,
+      isActive: c.isActive,
+      eventCount: (eventCounts && eventCounts.get(c.key)) || 0,
+    })),
     allowedEmailDomains: (s && s.allowedEmailDomains) || [],
     eventTypes: { society: types.society || [], school: types.school || [], department: types.department || [] },
   };
 }
-const getSettings = async (req, res) => res.json(settingsJson(await Setting.findOne().lean()));
+// How many events carry each category key (removed ones included).
+async function categoryCounts() {
+  const rows = await Event.aggregate([{ $unwind: '$eventCategories' }, { $group: { _id: '$eventCategories', n: { $sum: 1 } } }]);
+  return new Map(rows.map((r) => [r._id, r.n]));
+}
+const getSettings = async (req, res) => res.json(settingsJson(await Setting.findOne().lean(), await categoryCounts()));
 
 function cleanList(list, field, { lower, test, max = 60 }) {
   if (!Array.isArray(list)) throw fieldError({ [field]: 'Send a list.' });
@@ -375,9 +387,9 @@ function cleanList(list, field, { lower, test, max = 60 }) {
 }
 
 async function updateSettings(req, res) {
-  const { allowedEmailDomains, eventTypes } = req.body || {};
-  if (allowedEmailDomains === undefined && eventTypes === undefined) {
-    throw fieldError({ allowedEmailDomains: 'Send allowedEmailDomains and/or eventTypes.' });
+  const { allowedEmailDomains, eventTypes, eventCategories } = req.body || {};
+  if (allowedEmailDomains === undefined && eventTypes === undefined && eventCategories === undefined) {
+    throw fieldError({ allowedEmailDomains: 'Send allowedEmailDomains, eventTypes and/or eventCategories.' });
   }
   if (eventTypes !== undefined && (typeof eventTypes !== 'object' || eventTypes === null || Array.isArray(eventTypes))) {
     throw fieldError({ eventTypes: 'Send an object with society, school and department lists.' });
@@ -394,10 +406,15 @@ async function updateSettings(req, res) {
   // Types with extra fields (speaker, thesis) cannot be renamed or removed (C-06)
   const lockMessage = lockedTypeError(settings.toObject().eventTypes, types);
   if (lockMessage) throw fieldError({ eventTypes: lockMessage });
+  if (eventCategories !== undefined) {
+    const merged = mergeCategoryEdit(settings.toObject().eventCategories, eventCategories);
+    if (merged.error) throw fieldError({ eventCategories: merged.error });
+    settings.eventCategories = merged.categories;
+  }
   if (domains) settings.allowedEmailDomains = domains;
   Object.entries(types).forEach(([category, list]) => settings.set(`eventTypes.${category}`, list));
   await settings.save();
-  res.json(settingsJson(settings.toObject()));
+  res.json(settingsJson(settings.toObject(), await categoryCounts()));
 }
 
 module.exports = {

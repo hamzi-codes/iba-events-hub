@@ -5,6 +5,7 @@ const { ApiError } = require('../middleware/errorHandler');
 const { followedSet } = require('./followsController');
 const { EVENT_POPULATE, serializeEvent } = require('../utils/serializers');
 const { loadActiveCategories } = require('../services/eventCategories');
+const { loadViewerExtras } = require('../utils/viewer');
 const {
   PUBLIC_FILTER,
   visibleTo,
@@ -119,7 +120,8 @@ async function listOrganisationEvents(req, res) {
     .populate(EVENT_POPULATE);
 
   const categories = await loadActiveCategories();
-  res.json(events.map((e) => serializeEvent(e, undefined, categories)));
+  const extras = await loadViewerExtras(req.user._id, events.map((e) => e._id));
+  res.json(events.map((e) => serializeEvent(e, undefined, categories, extras(e))));
 }
 
 // FR-BRW-05, 06. A hidden event looks exactly like a missing one (404).
@@ -137,7 +139,8 @@ async function getEvent(req, res, next) {
     const map = await loadHistory([event._id]);
     history = map.get(String(event._id)) || [];
   }
-  return res.json(serializeEvent(event, history, await loadActiveCategories()));
+  const extras = await loadViewerExtras(req.user._id, [event._id]);
+  return res.json(serializeEvent(event, history, await loadActiveCategories(), extras(event)));
 }
 
 // FR-SUB-02: active venues for the event form

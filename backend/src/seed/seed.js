@@ -1,7 +1,11 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const env = require('../config/env');
-const { User, Organisation, Venue, Setting, Event, EventHistory } = require('../models');
+const {
+  User, Organisation, Venue, Setting, Event, EventHistory,
+  Registration, Certificate, Favourite, Reminder, Follow, Notification, EmailLog,
+} = require('../models');
+const { certificateNo } = require('../services/certificate');
 const { SEED_CATEGORIES } = require('../services/eventCategories');
 
 const args = process.argv.slice(2);
@@ -54,6 +58,8 @@ const ACCOUNTS = [
   { email: env.seedAdminEmail || `admin.test${D}`, fullName: 'Test Admin', roles: ['student', 'admin'], links: [] },
   { email: `student.test${D}`, fullName: 'Test Student', roles: ['student'], links: [] },
   { email: `student2.test${D}`, fullName: 'Test Student Two', roles: ['student'], links: [] },
+  { email: `student3.test${D}`, fullName: 'Test Student Three', roles: ['student'], links: [] },
+  { email: `student4.test${D}`, fullName: 'Test Student Four', roles: ['student'], links: [] },
   { email: `dss.organiser.test${D}`, fullName: 'DSS Organiser', roles: ['student', 'organiser'], links: [org('Data Science Society', 'organiser')] },
   {
     email: `multi.organiser.test${D}`,
@@ -98,6 +104,13 @@ async function reset() {
     Venue.deleteMany({}),
     Setting.deleteMany({}),
     Event.deleteMany({}),
+    Registration.deleteMany({}),
+    Certificate.deleteMany({}),
+    Favourite.deleteMany({}),
+    Reminder.deleteMany({}),
+    Follow.deleteMany({}),
+    Notification.deleteMany({}),
+    EmailLog.deleteMany({}),
     // eventHistory blocks deletes in the model (NFR-SEC-08), so this dev-only reset uses the raw driver.
     EventHistory.collection.deleteMany({}),
   ]);
@@ -352,6 +365,100 @@ async function seedSampleEvents(orgs, venues, users) {
   console.log(`Sample events created this run: ${created} (existing ones were skipped)`);
 }
 
+
+// Events for trying registration, attendance and certificates (doc 9.1). Times are relative
+// to now, so a re-run always gives an event that started 30 minutes ago. Safe to repeat.
+async function seedRegistrationDemos(orgs, venues, users) {
+  const u = (prefix) => users[`${prefix}${D}`];
+  const dss = u('dss.organiser.test');
+  const oss = u('oss.approver.test');
+  const s1 = u('student.test');
+  const s2 = u('student2.test');
+  const s3 = u('student3.test');
+  const s4 = u('student4.test');
+  const dssOrg = orgs['Data Science Society']._id;
+  const hours = (h) => new Date(Date.now() + h * 3600000);
+
+  const defs = [
+    {
+      title: 'Demo: Registration, 2 of 3 seats taken',
+      start: pkt(14, 15), end: pkt(14, 17), venue: 'Seminar Room 2', capacity: 3,
+      registrationRequired: true, eventCategories: ['tech'],
+      active: [s1, s2], cancelled: [],
+    },
+    {
+      title: 'Demo: Registration, event full',
+      start: pkt(14, 11), end: pkt(14, 13), venue: 'Lab 3', capacity: 3,
+      registrationRequired: true, eventCategories: ['tech'],
+      active: [s1, s2, s3], cancelled: [],
+    },
+    {
+      title: 'Demo: No registration needed',
+      start: pkt(15, 15), end: pkt(15, 17), venue: 'Room B-12', capacity: 100,
+      registrationRequired: false, eventCategories: [],
+      active: [], cancelled: [],
+    },
+    {
+      title: 'Demo: Attendance, started 30 minutes ago',
+      start: hours(-0.5), end: hours(2), venue: 'Auditorium 1', capacity: 50,
+      registrationRequired: true, attendanceEnabled: true, eventCategories: ['career'],
+      active: [s1, s2, s3, s4], cancelled: [u('multi.organiser.test')],
+    },
+    {
+      title: 'Demo: Finished event with certificates',
+      start: pkt(-5, 10), end: pkt(-5, 12), venue: 'Lawn', capacity: 50,
+      registrationRequired: true, attendanceEnabled: true, finalised: true, eventCategories: ['academic'],
+      active: [s1, s2, s3], present: [s1, s2], cancelled: [],
+    },
+  ];
+
+  let created = 0;
+  for (const d of defs) {
+    let event = await Event.findOne({ title: d.title, organisationId: dssOrg });
+    if (event) continue;
+    event = await Event.create({
+      organisationId: dssOrg,
+      createdBy: dss._id,
+      title: d.title,
+      description: 'Sample event for testing Sprint 2 (registration, attendance and certificates).',
+      eventType: 'Session',
+      startAt: d.start,
+      endAt: d.end,
+      venueId: venues[d.venue]._id,
+      capacity: d.capacity,
+      registrationRequired: d.registrationRequired,
+      attendanceEnabled: Boolean(d.attendanceEnabled),
+      attendanceFinalised: Boolean(d.finalised),
+      attendanceFinalisedAt: d.finalised ? new Date() : null,
+      eventCategories: d.eventCategories,
+      status: 'APPROVED',
+    });
+    for (const [from, to, by, role] of [[null, 'PENDING', dss, 'organiser'], ['PENDING', 'APPROVED', oss, 'approver']]) {
+      await EventHistory.create({ eventId: event._id, fromStatus: from, toStatus: to, actorId: by._id, actorRole: role, comment: '' });
+    }
+    for (const user of d.active) {
+      const present = (d.present || []).some((p) => String(p._id) === String(user._id));
+      await Registration.create({ eventId: event._id, userId: user._id, status: 'ACTIVE', attended: present });
+    }
+    for (const user of d.cancelled) {
+      await Registration.create({ eventId: event._id, userId: user._id, status: 'CANCELLED', cancelledAt: new Date() });
+    }
+    if (d.finalised) {
+      for (const user of d.present) {
+        const _id = new mongoose.Types.ObjectId();
+        const issuedAt = new Date();
+        await Certificate.create({ _id, eventId: event._id, userId: user._id, certificateNo: certificateNo(issuedAt, _id), issuedAt, emailStatus: 'SENT' });
+      }
+    }
+    created += 1;
+  }
+
+  // registeredCount must match the ACTIVE registrations (doc 6.2). Set it for every event.
+  const counts = await Registration.aggregate([{ $match: { status: 'ACTIVE' } }, { $group: { _id: '$eventId', n: { $sum: 1 } } }]);
+  for (const c of counts) await Event.updateOne({ _id: c._id }, { $set: { registeredCount: c.n } });
+  console.log(`Registration demo events created this run: ${created}`);
+}
+
 // ---------- main ----------
 
 async function main() {
@@ -375,6 +482,7 @@ async function main() {
     const venues = Object.fromEntries(venueDocs.map((v) => [v.name, v]));
     await seedRemovedCategory();
     await seedSampleEvents(orgs, venues, users);
+    await seedRegistrationDemos(orgs, venues, users);
   }
 
   console.log('--- Totals in the database ---');
@@ -384,6 +492,8 @@ async function main() {
   console.log('Users         :', await User.countDocuments());
   console.log('Events        :', await Event.countDocuments());
   console.log('Event history :', await EventHistory.countDocuments());
+  console.log('Registrations :', await Registration.countDocuments());
+  console.log('Certificates  :', await Certificate.countDocuments());
   console.log('Test accounts use the password from SEED_PASSWORD in backend/.env');
 
   await mongoose.disconnect();
