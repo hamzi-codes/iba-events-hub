@@ -132,6 +132,8 @@ All accounts are created by `npm run seed` and share the password you put in `SE
 | `admin.test@iba.edu.pk`           | Admin                             | none                                           |
 | `student.test@iba.edu.pk`         | Student                           | none                                           |
 | `student2.test@iba.edu.pk`        | Student                           | none                                           |
+| `student3.test@iba.edu.pk`        | Student                           | none                                           |
+| `student4.test@iba.edu.pk`        | Student                           | none                                           |
 | `dss.organiser.test@iba.edu.pk`   | Organiser                         | Data Science Society                           |
 | `multi.organiser.test@iba.edu.pk` | Organiser                         | Data Science Society, Entrepreneurship Society |
 | `smcs.organiser.test@iba.edu.pk`  | Organiser                         | SMCS                                           |
