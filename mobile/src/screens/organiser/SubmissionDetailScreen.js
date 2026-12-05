@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 
-import { cancelEvent, getEvent } from '../../api/events';
+import { cancelEvent, deleteDraft, getEvent, submitDraft } from '../../api/events';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import ErrorBanner from '../../components/ErrorBanner';
 import HistoryTimeline from '../../components/HistoryTimeline';
@@ -24,6 +24,8 @@ import { formatDay, formatTime } from '../../utils/dates';
 const NOTICES = {
   submitted: 'Submitted for approval. The event stays hidden from students until it is approved.',
   resubmitted: 'Changes saved and sent for approval again.',
+  draftSaved: 'Draft saved. Only you and the other organisers of this organisation can see it.',
+  detailsSaved: 'Details saved.',
 };
 
 export default function SubmissionDetailScreen({ navigation, route }) {
@@ -37,10 +39,44 @@ export default function SubmissionDetailScreen({ navigation, route }) {
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState(null);
 
+  const [draftBusy, setDraftBusy] = useState(false);
+  const [draftError, setDraftError] = useState(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const isDraft = event?.status === 'DRAFT';
   const canEdit = event?.status === 'CHANGES_REQUESTED';
   const canCancel = event && ['PENDING', 'CHANGES_REQUESTED', 'APPROVED'].includes(event.status);
   const approved = event?.status === 'APPROVED';
   const speaker = event?.speakerName ? [event.speakerName, event.speakerDesignation].filter(Boolean).join(', ') : '';
+
+  const submitNow = async () => {
+    setDraftBusy(true);
+    setDraftError(null);
+    try {
+      await submitDraft(eventId);
+      navigation.setParams({ notice: 'submitted' });
+      reload();
+    } catch (e) {
+      // Missing fields come back as VALIDATION_ERROR with a field list.
+      setDraftError(e.code === 'VALIDATION_ERROR' ? `${e.message} Open the draft to fix it.` : e.message);
+    } finally {
+      setDraftBusy(false);
+    }
+  };
+
+  const removeDraft = async () => {
+    setDraftBusy(true);
+    setDraftError(null);
+    try {
+      await deleteDraft(eventId);
+      setDeleteOpen(false);
+      navigation.popToTop();
+    } catch (e) {
+      setDraftError(e.message);
+      setDeleteOpen(false);
+    } finally {
+      setDraftBusy(false);
+    }
+  };
 
   const confirmCancel = async (reason) => {
     setCancelling(true);
@@ -109,6 +145,25 @@ export default function SubmissionDetailScreen({ navigation, route }) {
                   Attendance
                 </Button>
               ) : null}
+              <ErrorBanner message={draftError} testID="draft-action-error" />
+              {isDraft ? (
+                <>
+                  <Button mode="contained" onPress={submitNow} loading={draftBusy} disabled={draftBusy} style={styles.button} contentStyle={styles.buttonContent} testID="submit-draft">
+                    Submit for Approval
+                  </Button>
+                  <Button mode="outlined" onPress={() => navigation.navigate('EditEvent', { eventId })} disabled={draftBusy} style={styles.button} contentStyle={styles.buttonContent} testID="edit-draft">
+                    Edit Draft
+                  </Button>
+                  <Button mode="outlined" textColor={theme.colors.error} onPress={() => setDeleteOpen(true)} disabled={draftBusy} style={styles.button} contentStyle={styles.buttonContent} testID="delete-draft">
+                    Delete Draft
+                  </Button>
+                </>
+              ) : null}
+              {approved ? (
+                <Button mode="outlined" icon="pencil-outline" onPress={() => navigation.navigate('EditDetails', { eventId })} style={styles.button} contentStyle={styles.buttonContent} testID="edit-details">
+                  Edit Details
+                </Button>
+              ) : null}
               {canEdit ? (
                 <Button mode="outlined" onPress={() => navigation.navigate('EditEvent', { eventId })} style={styles.button} contentStyle={styles.buttonContent} testID="edit-resubmit">
                   Edit and Resubmit
@@ -146,6 +201,16 @@ export default function SubmissionDetailScreen({ navigation, route }) {
           ) : null}
         </ScrollView>
       )}
+      <ConfirmDialog
+        visible={deleteOpen}
+        title="Delete this draft?"
+        message="The draft is removed for good. This cannot be undone."
+        confirmLabel="Delete Draft"
+        cancelLabel="Keep it"
+        busy={draftBusy}
+        onConfirm={removeDraft}
+        onDismiss={() => setDeleteOpen(false)}
+      />
       <ConfirmDialog
         visible={cancelOpen}
         title="Cancel this event?"

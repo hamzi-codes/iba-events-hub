@@ -14,9 +14,10 @@ import { useEventForm } from '../../context/EventFormContext';
 import useLoad from '../../hooks/useLoad';
 
 // Screen 9: My submissions (SUB-07). GET /my/events.
-// Status chips and a + button. No Draft chip in Sprint 1.
+// Status chips and a + button. Sprint 2 adds the Draft chip (S2-17).
 const FILTERS = [
   { key: 'ALL', label: 'All' },
+  { key: 'DRAFT', label: 'Draft' },
   { key: 'PENDING', label: 'Pending' },
   { key: 'CHANGES_REQUESTED', label: 'Changes' },
   { key: 'REJECTED', label: 'Rejected' },
@@ -25,6 +26,7 @@ const FILTERS = [
 ];
 const EMPTY_TEXT = {
   ALL: 'You have not submitted any events yet. Tap + to create one.',
+  DRAFT: 'You have no drafts. Use Save as draft while creating an event.',
   PENDING: 'No events are waiting for approval.',
   CHANGES_REQUESTED: 'No events need changes.',
   REJECTED: 'No events have been rejected.',
