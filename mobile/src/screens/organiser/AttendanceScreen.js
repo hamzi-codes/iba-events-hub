@@ -9,6 +9,7 @@ import ErrorBanner from '../../components/ErrorBanner';
 import LoadingView from '../../components/LoadingView';
 import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
+import useBottomInset from '../../utils/useBottomInset';
 import { friendlyError } from '../../utils/eventState';
 
 // S2-16: Attendance sheet (FR-ATT-02, 03, FR-CRT-01).
@@ -16,6 +17,7 @@ import { friendlyError } from '../../utils/eventState';
 // locked. The server sends certificates in batches of 20; "Send remaining certificates" asks for the next batch.
 export default function AttendanceScreen({ navigation, route }) {
   const theme = useTheme();
+  const bottomInset = useBottomInset();
   const { eventId, title } = route.params;
   const { data, error, loading, refreshing, reload, refresh } = useLoad(() => getAttendance(eventId), [eventId]);
   const [present, setPresent] = useState([]);
@@ -119,7 +121,7 @@ export default function AttendanceScreen({ navigation, route }) {
           />
         )}
       />
-      <View style={[styles.footer, { borderTopColor: theme.colors.outline }]}>
+      <View style={[styles.footer, { borderTopColor: theme.colors.outline, paddingBottom: 12 + bottomInset }]}>
         {locked ? (
           <Button mode="contained" onPress={sendMore} loading={busy} disabled={busy} testID="send-remaining">
             Send remaining certificates
