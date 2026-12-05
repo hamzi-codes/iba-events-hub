@@ -95,6 +95,18 @@ export default function SubmissionDetailScreen({ navigation, route }) {
                   {`Registrations (${event.registeredCount || 0})`}
                 </Button>
               ) : null}
+              {approved && event.attendanceEnabled && new Date(event.startAt) <= new Date() ? (
+                <Button
+                  mode="outlined"
+                  icon="clipboard-check-outline"
+                  onPress={() => navigation.navigate('Attendance', { eventId, title: event.title })}
+                  style={styles.button}
+                  contentStyle={styles.buttonContent}
+                  testID="open-attendance"
+                >
+                  Attendance
+                </Button>
+              ) : null}
               {canEdit ? (
                 <Button mode="outlined" onPress={() => navigation.navigate('EditEvent', { eventId })} style={styles.button} contentStyle={styles.buttonContent} testID="edit-resubmit">
                   Edit and Resubmit

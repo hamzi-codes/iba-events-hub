@@ -98,7 +98,7 @@ export const events = [
     description: 'An evening of team problem solving on a Kaggle dataset.',
     eventType: 'Session',
     startAt: at(-5, 18), endAt: at(-5, 21),
-    venueId: 'v-b12', capacity: 100,
+    venueId: 'v-b12', capacity: 100, registrationRequired: true, attendanceEnabled: true,
   }),
   e('ev-4', 'dss', 'u-dss', {
     title: 'Python Bootcamp',
@@ -283,11 +283,17 @@ export const notifications = [
   { id: 'n-3', userId: 'u-dss', type: 'DECISION_APPROVED', title: 'Your event was approved: AI in Industry: Panel Talk', body: 'OSS Approver approved AI in Industry: Panel Talk.', eventId: 'ev-1', readAt: null, createdAt: at(-4, 15) },
 ];
 
+// ---- Favourites and reminders (Sprint 2) ----
+export const favourites = new Set(['u-stu1|ev-2']); // 'userId|eventId'
+export const reminders = []; // { userId, eventId, offsetMinutes }
+
 // ---- Registrations (Sprint 2, doc 6.2) ----
 // { eventId, userId, status: 'ACTIVE' | 'CANCELLED', registeredAt, cancelledAt }
 export const registrations = [
   { eventId: 'ev-1', userId: 'u-stu1', status: 'ACTIVE', registeredAt: at(-1, 12), cancelledAt: null },
   { eventId: 'ev-1', userId: 'u-stu2', status: 'ACTIVE', registeredAt: at(-1, 13), cancelledAt: null },
+  { eventId: 'ev-3', userId: 'u-stu1', status: 'ACTIVE', registeredAt: at(-9, 10), cancelledAt: null },
+  { eventId: 'ev-3', userId: 'u-stu2', status: 'ACTIVE', registeredAt: at(-9, 11), cancelledAt: null },
   { eventId: 'ev-2', userId: 'u-stu1', status: 'CANCELLED', registeredAt: at(-2, 9), cancelledAt: at(-1, 9) },
 ];
 export const registeredCountFor = (eventId) =>
@@ -321,6 +327,7 @@ export function toEventObject(ev, { withHistory = false, userId = null } = {}) {
     registeredCount: registeredCountFor(ev.id),
     seatsLeft: seatsLeftFor(ev),
     myRegistration: mine ? { status: mine.status, registeredAt: mine.registeredAt } : null,
+    isFavourite: userId ? favourites.has(`${userId}|${ev.id}`) : false,
     attendanceEnabled: ev.attendanceEnabled,
     eventCategories: categoriesForEvent(ev.id),
     speakerName: ev.speakerName,
