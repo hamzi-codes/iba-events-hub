@@ -30,6 +30,8 @@ export default function AttendanceScreen({ navigation, route }) {
   }, [data]);
 
   const locked = Boolean(data && data.finalised);
+  const allSelected = Boolean(data && data.students.length > 0 && present.length === data.students.length);
+  const selectAll = () => setPresent(allSelected ? [] : data.students.map((st) => st.userId));
   const toggle = (id) => setPresent((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   async function run(task) {
@@ -75,6 +77,11 @@ export default function AttendanceScreen({ navigation, route }) {
         <Text style={[styles.bar, { backgroundColor: theme.colors.secondaryContainer }]} testID="attendance-bar">
           {`${present.length} of ${data.registeredCount} present`}
         </Text>
+      ) : null}
+      {data && !locked && data.students.length > 0 ? (
+        <Button compact mode="text" onPress={selectAll} disabled={busy} style={styles.selectAll} testID="select-all">
+          {allSelected ? 'Clear all' : 'Select all'}
+        </Button>
       ) : null}
       {locked ? <ErrorBanner tone="info" message="Attendance is finished and cannot be changed." testID="attendance-locked" /> : null}
       <ErrorBanner message={error?.message} onRetry={error ? reload : undefined} testID="attendance-error" />
@@ -137,7 +144,7 @@ export default function AttendanceScreen({ navigation, route }) {
       <ConfirmDialog
         visible={confirming}
         title="Finish attendance?"
-        message={`${present.length} certificate${present.length === 1 ? '' : 's'} will be issued and emailed. You cannot change the sheet after this.`}
+        message={`Certificates will be emailed to ${present.length} student${present.length === 1 ? '' : 's'}. You cannot change attendance after this.`}
         confirmLabel="Finish and Send"
         cancelLabel="Not yet"
         busy={busy}
@@ -155,6 +162,7 @@ const styles = StyleSheet.create({
   title: { fontWeight: '700', fontSize: 16, marginBottom: 8 },
   bar: { padding: 10, borderRadius: 6, marginBottom: 8, overflow: 'hidden' },
   progress: { marginBottom: 8 },
+  selectAll: { alignSelf: 'flex-start' },
   label: { textAlign: 'left' },
   footer: { padding: 12, borderTopWidth: StyleSheet.hairlineWidth },
   footerButton: { marginBottom: 8 },

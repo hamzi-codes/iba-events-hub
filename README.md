@@ -178,7 +178,7 @@ Manual test cases and results are in `docs/` (Excel file and PDF).
 - The deployed API runs with email verification switched off (`REQUIRE_EMAIL_VERIFICATION=false`, decision D6), because we have no verified email domain and free hosts restrict outgoing SMTP. The full verification flow works on a local server (`EMAIL_MODE=console`, code printed in the terminal). Logged in `docs/deviations.md`.
 - The venue lock that stops two simultaneous bookings is kept in server memory, so on a serverless host it protects each running instance only. Two requests that land on different instances at the same moment could both succeed. The approver's final conflict check before approval reduces the risk. A shared lock moves to Sprint 2.
 - Rate limiting covers code resend and failed logins only.
-- The Configuration screen (27) was not built; accepted domains and event types are edited through the API (`GET`/`PUT /api/v1/admin/settings`) or the seed script.
+- The Configuration screen was built in Sprint 2 (accepted domains, event types and event categories). Before that these were edited through the API or the seed script.
 
 ## Moves to Sprint 2
 
