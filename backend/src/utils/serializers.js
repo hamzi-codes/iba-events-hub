@@ -45,8 +45,8 @@ function serializeEvent(event, history, categories) {
     title: event.title,
     description: event.description,
     eventType: event.eventType,
-    startAt: event.startAt.toISOString(),
-    endAt: event.endAt.toISOString(),
+    startAt: event.startAt ? event.startAt.toISOString() : null, // empty only on a draft
+    endAt: event.endAt ? event.endAt.toISOString() : null,
     isOnline: event.isOnline,
     venue: event.isOnline ? null : serializeVenue(event.venueId),
     capacity: event.capacity,
