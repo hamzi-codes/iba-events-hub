@@ -268,6 +268,9 @@ const EVENT_CATEGORY_KEYS = {
   'ev-13': ['cultural'],
   'ev-14': ['business', 'social-impact', 'health-and-wellbeing'],
 };
+export const setEventCategoryKeys = (eventId, keys) => {
+  EVENT_CATEGORY_KEYS[eventId] = keys || [];
+};
 export const categoriesForEvent = (eventId) =>
   EVENT_CATEGORIES.filter((c) => (EVENT_CATEGORY_KEYS[eventId] || []).includes(c.key));
 

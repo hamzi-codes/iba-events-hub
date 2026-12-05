@@ -2,7 +2,7 @@ import { ApiError } from '../ApiError';
 import { extraFieldsFor } from '../../utils/eventForm';
 import { formatDate, formatTime, isSamePakistanDay } from '../../utils/dates';
 import { getCurrentUser } from './mockAuth';
-import { EVENT_TYPES, VENUES, canSeeHistory, events, findOrg, findVenue, toEventObject } from './mockData';
+import { EVENT_CATEGORIES, EVENT_TYPES, VENUES, canSeeHistory, events, findOrg, findVenue, setEventCategoryKeys, toEventObject } from './mockData';
 import { delay } from './mockUtils';
 
 // Mock versions of the organiser endpoints (Master Document 6.4) and the form lists (6.3).
@@ -79,6 +79,12 @@ function validate(payload, organisation) {
     fields.capacity = `This venue holds at most ${venue.capacity} people. Enter ${venue.capacity} or fewer.`;
   }
 
+  const keys = payload.eventCategories || [];
+  if (keys.length > 3) fields.eventCategories = 'Choose at most 3 categories.';
+  else if (keys.some((k) => !EVENT_CATEGORIES.some((c) => c.key === k)) || new Set(keys).size !== keys.length) {
+    fields.eventCategories = 'One of the categories is not available. Choose again.';
+  }
+
   const extra = extraFieldsFor(payload.eventType);
   const need = (key, message) => {
     if (!String(payload[key] || '').trim()) fields[key] = message;
@@ -111,6 +117,7 @@ function applyFields(ev, payload) {
   ev.capacity = payload.capacity;
   ev.registrationRequired = !!payload.registrationRequired;
   ev.attendanceEnabled = !!payload.attendanceEnabled;
+  setEventCategoryKeys(ev.id, payload.eventCategories || []);
   const extra = extraFieldsFor(payload.eventType);
   ev.speakerName = extra === 'speaker' ? payload.speakerName.trim() : '';
   ev.speakerDesignation = extra === 'speaker' ? payload.speakerDesignation.trim() : '';

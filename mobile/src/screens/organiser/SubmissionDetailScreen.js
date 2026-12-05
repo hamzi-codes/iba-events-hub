@@ -11,6 +11,7 @@ import LoadingView from '../../components/LoadingView';
 import ScreenHeader from '../../components/ScreenHeader';
 import StatusPill from '../../components/StatusPill';
 import { useAuth } from '../../context/AuthContext';
+import { useEventForm } from '../../context/EventFormContext';
 import useLoad from '../../hooks/useLoad';
 import { formatDay, formatTime } from '../../utils/dates';
 
@@ -19,7 +20,7 @@ import { formatDay, formatTime } from '../../utils/dates';
 //   Edit and Resubmit  (only when Changes Requested)
 //   Cancel Event       (Pending, Changes Requested or Approved) -> screen 15, the cancel sheet
 // Sprint 2 adds the Registrations button on an approved event that needs registration (S2-15).
-// No Duplicate in Sprint 1.
+// Sprint 2 adds Duplicate (S2-19): opens the new event form filled in, with date and times empty.
 const NOTICES = {
   submitted: 'Submitted for approval. The event stays hidden from students until it is approved.',
   resubmitted: 'Changes saved and sent for approval again.',
@@ -28,6 +29,7 @@ const NOTICES = {
 export default function SubmissionDetailScreen({ navigation, route }) {
   const theme = useTheme();
   const { user } = useAuth();
+  const { startDuplicate } = useEventForm();
   const { eventId, notice } = route.params;
   const { data: event, error, loading, refreshing, reload, refresh } = useLoad(() => getEvent(eventId), [eventId]);
 
@@ -112,6 +114,19 @@ export default function SubmissionDetailScreen({ navigation, route }) {
                   Edit and Resubmit
                 </Button>
               ) : null}
+              <Button
+                mode="outlined"
+                icon="content-copy"
+                onPress={() => {
+                  startDuplicate(event);
+                  navigation.navigate('NewEventBasics');
+                }}
+                style={styles.button}
+                contentStyle={styles.buttonContent}
+                testID="duplicate-event"
+              >
+                Duplicate
+              </Button>
               {canCancel ? (
                 <Button
                   mode="outlined"
