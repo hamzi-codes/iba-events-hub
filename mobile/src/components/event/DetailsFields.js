@@ -1,11 +1,13 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import AlternativesList from '../AlternativesList';
 import ConflictBanner from '../ConflictBanner';
 import DateTimeField from '../DateTimeField';
 import DropdownField from '../DropdownField';
 import FormField from '../FormField';
 import SwitchRow from '../SwitchRow';
+import { toDateString, toTimeString } from '../../utils/dates';
 import { ONLINE, extraFieldsFor } from '../../utils/eventForm';
 
 // Date, times, venue (or Online), capacity, the two switches, and the speaker or thesis fields
@@ -44,6 +46,23 @@ export default function DetailsFields({ form, change, errors, venues, conflict, 
         testID="field-venue"
       />
       {conflict && conflict.status === 'conflict' ? <ConflictBanner clashingEvent={conflict.clashingEvent} testID="conflict-banner" /> : null}
+      {conflict && conflict.status === 'conflict' ? (
+        <AlternativesList
+          alternatives={conflict.alternatives}
+          onUse={(alt) => {
+            const venue = venues.find((v) => v.id === alt.venueId);
+            change({
+              venueChoice: alt.venueId,
+              venueName: venue ? venue.name : alt.venueName,
+              venueCapacity: venue ? venue.capacity : null,
+              date: toDateString(alt.startAt),
+              startTime: toTimeString(alt.startAt),
+              endTime: toTimeString(alt.endAt),
+            });
+          }}
+          testID="alternatives"
+        />
+      ) : null}
       {serverConflictMessage ? <ConflictBanner message={serverConflictMessage} testID="conflict-banner-server" /> : null}
       <FormField
         label="Capacity"

@@ -18,7 +18,7 @@ import { validateDetails } from '../../utils/eventForm';
 // GET /venues and GET /events/conflict-check (live, about 400 ms after the last change).
 // The conflict message sits under the Venue field and names the clashing event.
 // Next is disabled while there is a conflict, or while the check is running.
-// "Save as draft" (S2-17) keeps what is filled in so far. The alternatives list is a later change.
+// "Save as draft" (S2-17) keeps what is filled in so far. Under a conflict, up to 3 other options (S2-20).
 export default function NewEventDetailsScreen({ navigation }) {
   const theme = useTheme();
   const { form, patch } = useEventForm();
