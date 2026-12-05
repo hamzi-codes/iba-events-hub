@@ -15,6 +15,7 @@ import StatusPill from '../../components/StatusPill';
 import useLoad from '../../hooks/useLoad';
 import { formatDay, formatTime } from '../../utils/dates';
 import { friendlyError, registerButtonState } from '../../utils/eventState';
+import { useOffline } from '../../utils/offlineCache';
 import { addEventToPhoneCalendar } from '../../utils/phoneCalendar';
 
 // Screen 8: Event details (BRW-05, 06). GET /events/:id.
@@ -38,6 +39,7 @@ export default function EventDetailsScreen({ navigation, route }) {
 
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(null);
+  const { offline } = useOffline(); // actions that need the internet are disabled with a reason (S2-24)
   const [sheetOpen, setSheetOpen] = useState(false);
   const [offsets, setOffsets] = useState([]);
   const [info, setInfo] = useState(null);
@@ -127,6 +129,7 @@ export default function EventDetailsScreen({ navigation, route }) {
                   icon={event.isFavourite ? 'heart' : 'heart-outline'}
                   iconColor={event.isFavourite ? theme.colors.error : undefined}
                   onPress={toggleFavourite}
+                  disabled={offline}
                   accessibilityLabel={event.isFavourite ? 'Remove from favourites' : 'Add to favourites'}
                   testID="favourite-button"
                 />
@@ -160,7 +163,7 @@ export default function EventDetailsScreen({ navigation, route }) {
               <Button
                 mode="contained"
                 onPress={() => handleRegister(button.action)}
-                disabled={button.disabled || busy}
+                disabled={button.disabled || busy || offline}
                 loading={busy}
                 style={styles.registerButton}
                 contentStyle={styles.registerContent}
@@ -168,6 +171,7 @@ export default function EventDetailsScreen({ navigation, route }) {
               >
                 {button.label}
               </Button>
+              {offline ? <Text style={styles.info} testID="offline-reason">No internet. Register and cancel need a connection.</Text> : null}
               {event.status === 'APPROVED' && new Date(event.startAt) > new Date() ? (
                 <View style={styles.actions}>
                   <Button mode="outlined" icon="bell-outline" onPress={openReminders} style={styles.flex} testID="remind-button">

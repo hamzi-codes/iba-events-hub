@@ -1,4 +1,5 @@
 import { mockEnabled } from '../config';
+import { cached } from '../utils/offlineCache';
 import client from './client';
 import * as mock from './mock/mockRegistrations';
 
@@ -26,8 +27,10 @@ export async function cancelRegistration(eventId) {
 // GET /my/registrations?when=upcoming|past -> [{ registration, event }]
 export async function getMyRegistrations({ when = 'upcoming' } = {}) {
   if (useMock()) return mock.getMyRegistrations({ when });
-  const { data } = await client.get('/my/registrations', { params: { when } });
-  return asList(data, 'registrations');
+  return cached(`my-registrations:${when}`, async () => {
+    const { data } = await client.get('/my/registrations', { params: { when } });
+    return asList(data, 'registrations');
+  });
 }
 
 // GET /events/:id/registrations?search= -> { total, capacity, items }  (organiser of the event, or admin)

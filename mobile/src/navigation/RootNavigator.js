@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import LoadingView from '../components/LoadingView';
 import { useAuth } from '../context/AuthContext';
+import OfflineBanner from '../components/OfflineBanner';
 import { clearLocalReminders, syncLocalReminders } from '../utils/reminders';
 import FollowOrganisationsScreen from '../screens/student/FollowOrganisationsScreen';
 import { getFlag, setFlag } from '../utils/localFlag';
@@ -56,7 +58,9 @@ export default function RootNavigator() {
   if (booting || (user && followState === 'unknown')) return <LoadingView message="Loading IBA Events Hub" />;
 
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <View style={styles.flex}>
+      <OfflineBanner />
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
       {user && followState === 'show' ? (
         <Stack.Screen name="FollowOrganisations">{() => <FollowOrganisationsScreen onDone={finishFollow} />}</Stack.Screen>
       ) : user ? (
@@ -64,6 +68,9 @@ export default function RootNavigator() {
       ) : (
         <Stack.Screen name="Auth" component={AuthStack} />
       )}
-    </Stack.Navigator>
+      </Stack.Navigator>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({ flex: { flex: 1 } });

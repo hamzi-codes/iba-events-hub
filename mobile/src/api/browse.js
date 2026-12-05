@@ -1,4 +1,5 @@
 import { mockEnabled } from '../config';
+import { cached } from '../utils/offlineCache';
 import client from './client';
 import * as mock from './mock/mockBrowse';
 import * as mockForm from './mock/mockEvents';
@@ -22,22 +23,28 @@ export async function getCategories() {
 // GET /organisations?category=society -> [{ id, name, category, upcomingCount }]
 export async function getOrganisations({ category }) {
   if (useMock()) return mock.getOrganisations({ category });
-  const { data } = await client.get('/organisations', { params: { category } });
-  return asList(data, 'organisations');
+  return cached(`organisations:${category}`, async () => {
+    const { data } = await client.get('/organisations', { params: { category } });
+    return asList(data, 'organisations');
+  });
 }
 
 // GET /organisations/:id -> { id, name, category, description }
 export async function getOrganisation(id) {
   if (useMock()) return mock.getOrganisation(id);
-  const { data } = await client.get(`/organisations/${id}`);
-  return data.organisation || data;
+  return cached(`organisation:${id}`, async () => {
+    const { data } = await client.get(`/organisations/${id}`);
+    return data.organisation || data;
+  });
 }
 
 // GET /organisations/:id/events?when=upcoming|past -> events the caller may see
 export async function getOrganisationEvents(id, { when = 'upcoming' } = {}) {
   if (useMock()) return mock.getOrganisationEvents(id, { when });
-  const { data } = await client.get(`/organisations/${id}/events`, { params: { when } });
-  return asList(data, 'events');
+  return cached(`organisation-events:${id}:${when}`, async () => {
+    const { data } = await client.get(`/organisations/${id}/events`, { params: { when } });
+    return asList(data, 'events');
+  });
 }
 
 // GET /venues -> active venues for the form: [{ id, name, location, capacity }]
