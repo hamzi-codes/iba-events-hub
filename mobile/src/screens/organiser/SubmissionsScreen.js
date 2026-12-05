@@ -12,6 +12,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import StatusPill from '../../components/StatusPill';
 import { useEventForm } from '../../context/EventFormContext';
 import useLoad from '../../hooks/useLoad';
+import useBottomInset from '../../utils/useBottomInset';
 
 // Screen 9: My submissions (SUB-07). GET /my/events.
 // Status chips and a + button. Sprint 2 adds the Draft chip (S2-17).
@@ -35,6 +36,7 @@ const EMPTY_TEXT = {
 };
 
 function Content({ navigation }) {
+  const bottomInset = useBottomInset();
   const theme = useTheme();
   const { startNew } = useEventForm();
   const [filter, setFilter] = useState('ALL');
@@ -79,7 +81,7 @@ function Content({ navigation }) {
       )}
       <FAB
         icon="plus"
-        style={styles.fab}
+        style={[styles.fab, { bottom: 16 + bottomInset }]}
         accessibilityLabel="New event"
         onPress={() => {
           startNew();

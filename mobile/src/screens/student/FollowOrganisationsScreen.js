@@ -8,6 +8,7 @@ import ErrorBanner from '../../components/ErrorBanner';
 import LoadingView from '../../components/LoadingView';
 import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
+import useBottomInset from '../../utils/useBottomInset';
 
 // S2-10: Follow organisations, shown once after the first login (NOT-01).
 // Organisations are grouped by category. Tap to follow or unfollow, then Continue or Skip.
@@ -19,6 +20,7 @@ async function loadAll() {
 }
 
 export default function FollowOrganisationsScreen({ onDone }) {
+  const bottomInset = useBottomInset();
   const theme = useTheme();
   const { data, error, loading, reload } = useLoad(loadAll, []);
   const [followed, setFollowed] = useState({}); // id -> true/false, what the person chose here
@@ -68,7 +70,7 @@ export default function FollowOrganisationsScreen({ onDone }) {
           ))}
         </ScrollView>
       )}
-      <View style={[styles.footer, { borderTopColor: theme.colors.outline }]}>
+      <View style={[styles.footer, { borderTopColor: theme.colors.outline, paddingBottom: 12 + bottomInset }]}>
         <Button onPress={onDone} testID="follow-skip">
           Skip
         </Button>
