@@ -20,11 +20,13 @@ const inPakistan = (value) => dayjs(value).utcOffset(PAKISTAN_OFFSET_MINUTES);
 // "now" in Pakistan time, for code that needs to build dates (mock data, date pickers).
 export const nowInPakistan = () => dayjs().utcOffset(PAKISTAN_OFFSET_MINUTES);
 
-export const formatDateTime = (value) => inPakistan(value).format('D MMM YYYY, h:mm A');
-export const formatDate = (value) => inPakistan(value).format('D MMM YYYY');
+// A draft may have no date yet (value is null), so these show a plain "No date yet".
+const NO_DATE = 'No date yet';
+export const formatDateTime = (value) => (value ? inPakistan(value).format('D MMM YYYY, h:mm A') : NO_DATE);
+export const formatDate = (value) => (value ? inPakistan(value).format('D MMM YYYY') : NO_DATE);
 // "Tue, 24 Nov 2026"
-export const formatDay = (value) => inPakistan(value).format('ddd, D MMM YYYY');
-export const formatTime = (value) => inPakistan(value).format('h:mm A');
+export const formatDay = (value) => (value ? inPakistan(value).format('ddd, D MMM YYYY') : NO_DATE);
+export const formatTime = (value) => (value ? inPakistan(value).format('h:mm A') : '');
 
 // "24 Nov 2026, 5:00 PM to 7:00 PM" (one event never crosses midnight, FR-SUB-05)
 export const formatDateRange = (startAt, endAt) =>
@@ -44,8 +46,8 @@ export const toUtcIso = (dateString, timeString) =>
 // The form keeps the date and times as plain text in Pakistan time, and only turns them
 // into UTC (toUtcIso) when sending to the server.
 export const todayString = () => nowInPakistan().format('YYYY-MM-DD');
-export const toDateString = (iso) => inPakistan(iso).format('YYYY-MM-DD');
-export const toTimeString = (iso) => inPakistan(iso).format('HH:mm');
+export const toDateString = (iso) => (iso ? inPakistan(iso).format('YYYY-MM-DD') : '');
+export const toTimeString = (iso) => (iso ? inPakistan(iso).format('HH:mm') : '');
 export const formatDateString = (dateString) => dayjs.utc(dateString).format('D MMM YYYY');
 export const formatTimeString = (timeString) => dayjs.utc(`2000-01-01 ${timeString}`).format('h:mm A');
 

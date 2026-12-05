@@ -62,3 +62,33 @@ export async function cancelEvent(id, { reason } = {}) {
   const { data } = await client.post(`/events/${id}/cancel`, reason ? { reason } : {});
   return data.event || data;
 }
+
+// ---- Drafts and limited edit (Sprint 2 doc 7.5) ----
+
+// POST /events with saveAsDraft: true -> 201 event (status DRAFT). Only a title is needed.
+export async function saveDraft(payload) {
+  if (useMock()) return mock2.createEvent({ ...payload, saveAsDraft: true });
+  const { data } = await client.post('/events', { ...payload, saveAsDraft: true });
+  return data.event || data;
+}
+
+// POST /events/:id/submit -> event (status PENDING). Full validation and the live venue check run now.
+export async function submitDraft(id) {
+  if (useMock()) return mock2.submitDraft(id);
+  const { data } = await client.post(`/events/${id}/submit`);
+  return data.event || data;
+}
+
+// DELETE /events/:id (a draft only) -> 204
+export async function deleteDraft(id) {
+  if (useMock()) return mock2.deleteDraft(id);
+  await client.delete(`/events/${id}`);
+  return null;
+}
+
+// PATCH /events/:id/details { description, speakerName, speakerDesignation, eventCategories } (approved events only)
+export async function updateEventDetails(id, payload) {
+  if (useMock()) return mock2.updateEventDetails(id, payload);
+  const { data } = await client.patch(`/events/${id}/details`, payload);
+  return data.event || data;
+}
