@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Pressable, RefreshControl, SectionList, StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { getOrganisations } from '../../api/browse';
 import EmptyState from '../../components/EmptyState';
@@ -11,7 +12,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
 
 // Screen 6: Organisation list (BRW-02). GET /organisations?category=
-// Active organisations A to Z with a letter heading. The Follow buttons are Sprint 2.
+// Active organisations A to Z with a letter heading. A star shows the ones you follow (Sprint 2).
 const upcomingText = (n) => (n > 0 ? `${n} upcoming` : 'No upcoming events');
 
 export default function OrganisationListScreen({ navigation, route }) {
@@ -65,6 +66,7 @@ export default function OrganisationListScreen({ navigation, route }) {
                 <Text style={styles.name}>{item.name}</Text>
                 <Text style={styles.sub}>{upcomingText(item.upcomingCount)}</Text>
               </View>
+              {item.isFollowing ? <MaterialCommunityIcons name="star" size={22} color={theme.colors.primary} accessibilityLabel="Followed" /> : null}
             </Pressable>
           )}
         />

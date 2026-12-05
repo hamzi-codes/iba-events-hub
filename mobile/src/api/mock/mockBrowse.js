@@ -7,6 +7,7 @@ import {
   canSeeHistory,
   events,
   findOrg,
+  isFollowing,
   toEventObject,
   upcomingCountFor,
 } from './mockData';
@@ -36,10 +37,10 @@ export async function getCategories() {
 // GET /organisations?category=society  (active only, A to Z)
 export async function getOrganisations({ category }) {
   await delay();
-  await getCurrentUser();
+  const user = await getCurrentUser();
   return ORG_LIST.filter((o) => o.isActive && (!category || o.category === category))
     .sort((a, b) => a.name.localeCompare(b.name))
-    .map((o) => ({ id: o.id, name: o.name, category: o.category, upcomingCount: upcomingCountFor(o.id) }));
+    .map((o) => ({ id: o.id, name: o.name, category: o.category, upcomingCount: upcomingCountFor(o.id), isFollowing: isFollowing(user.id, o.id) }));
 }
 
 // GET /organisations/:id
@@ -48,9 +49,9 @@ export async function getOrganisation(id) {
   await getCurrentUser();
   const organisation = findOrg(id);
   if (!organisation) throw notFound('organisation');
-  const result = { id: organisation.id, name: organisation.name, category: organisation.category, description: organisation.description };
   // Organisers, approvers and admins also get the approver names (Section 7.3, screen 12).
   const user = await getCurrentUser();
+  const result = { id: organisation.id, name: organisation.name, category: organisation.category, description: organisation.description, isFollowing: isFollowing(user.id, organisation.id) };
   if (user.roles.some((role) => ['organiser', 'approver', 'admin'].includes(role))) {
     result.approvers = getAllUsers()
       .filter((u) => u.isActive && u.affiliations.some((a) => a.organisationId === organisation.id && a.type === 'approver'))
