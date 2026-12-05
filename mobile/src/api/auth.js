@@ -48,3 +48,44 @@ export async function logout() {
   await client.post('/auth/logout');
   return null;
 }
+
+// POST /auth/forgot-password { email } -> { message }, the same answer for every email.
+export async function forgotPassword({ email }) {
+  if (useMock()) return mock.forgotPassword({ email });
+  const { data } = await client.post('/auth/forgot-password', { email });
+  return data;
+}
+
+// POST /auth/reset-password { email, code, newPassword, confirmPassword }. 400 INVALID_CODE or CODE_EXPIRED.
+export async function resetPassword({ email, code, newPassword, confirmPassword }) {
+  if (useMock()) return mock.resetPassword({ email, code, newPassword, confirmPassword });
+  const { data } = await client.post('/auth/reset-password', { email, code, newPassword, confirmPassword });
+  return data;
+}
+
+// PUT /me/profile { fullName } -> the user
+export async function updateProfile({ fullName }) {
+  if (useMock()) return mock.updateProfile({ fullName });
+  const { data } = await client.put('/me/profile', { fullName });
+  return data.user || data;
+}
+
+// POST /me/change-password -> { token }, a new token so this phone stays logged in.
+export async function changePassword({ currentPassword, newPassword, confirmPassword }) {
+  if (useMock()) return mock.changePassword({ currentPassword, newPassword, confirmPassword });
+  const { data } = await client.post('/me/change-password', { currentPassword, newPassword, confirmPassword });
+  return data;
+}
+
+// GET and PUT /me/preferences -> { newEventEmail, newEventInApp }
+export async function getPreferences() {
+  if (useMock()) return mock.getPreferences();
+  const { data } = await client.get('/me/preferences');
+  return data;
+}
+
+export async function setPreferences(prefs) {
+  if (useMock()) return mock.setPreferences(prefs);
+  const { data } = await client.put('/me/preferences', prefs);
+  return data;
+}

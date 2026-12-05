@@ -80,11 +80,17 @@ export function AuthProvider({ children }) {
     return me;
   }, []);
 
+  // After a password change the server gives a new token and the old one stops working.
+  const replaceToken = useCallback(async (next) => {
+    await setToken(next);
+    setTokenState(next);
+  }, []);
+
   const hasRole = useCallback((role) => !!user && user.roles.includes(role), [user]);
 
   const value = useMemo(
-    () => ({ user, token, booting, login, logout, refreshUser, hasRole }),
-    [user, token, booting, login, logout, refreshUser, hasRole]
+    () => ({ user, token, booting, login, logout, refreshUser, replaceToken, hasRole }),
+    [user, token, booting, login, logout, refreshUser, replaceToken, hasRole]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

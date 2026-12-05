@@ -12,7 +12,7 @@ import { validateLogin } from '../../utils/validators';
 // Screen 1: Login (FR-AUT-03, 04). POST /auth/login via AuthContext.login().
 // One generic message for wrong email or wrong password. Locked and deactivated accounts
 // get their own message. An unverified account is sent to the Verify screen.
-// "Forgot password" is Sprint 2, so it is not shown.
+// "Forgot password?" opens the reset flow (S2-13).
 
 const MESSAGES = {
   INVALID_CREDENTIALS: 'The email or password is incorrect. Check both and try again.',
@@ -26,6 +26,7 @@ export default function LoginScreen({ navigation, route }) {
   const [email, setEmail] = useState(route?.params?.email || '');
   const verified = !!route?.params?.verified;
   const created = !!route?.params?.created;
+  const reset = !!route?.params?.reset;
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState(null);
@@ -66,6 +67,8 @@ export default function LoginScreen({ navigation, route }) {
         message={
           formError
             ? null
+            : reset
+              ? 'Your password was changed. Log in with the new one.'
             : verified
               ? 'Your email is verified. Log in to continue.'
               : created
@@ -105,6 +108,9 @@ export default function LoginScreen({ navigation, route }) {
         onSubmitEditing={handleLogin}
         testID="login-password"
       />
+      <Button mode="text" compact onPress={() => navigation.navigate('ForgotPassword', { email })} disabled={submitting} style={styles.forgot} testID="login-forgot">
+        Forgot password?
+      </Button>
       <View style={styles.actions}>
         <Button mode="contained" onPress={handleLogin} loading={submitting} disabled={submitting} testID="login-submit">
           Log in
@@ -128,4 +134,5 @@ const styles = StyleSheet.create({
   form: { height: 16 },
   actions: { marginTop: 8 },
   link: { marginTop: 8 },
+  forgot: { alignSelf: 'flex-end' },
 });
