@@ -11,6 +11,7 @@ const approvalsRoutes = require('./routes/approvals');
 const adminRoutes = require('./routes/admin');
 const followsRoutes = require('./routes/follows');
 const registrationsRoutes = require('./routes/registrations');
+const discoverRoutes = require('./routes/discover');
 const notificationsRoutes = require('./routes/notifications');
 const meRoutes = require('./routes/me');
 const jobsRoutes = require('./routes/jobs');
@@ -49,6 +50,7 @@ app.get('/api/v1/health', (req, res) => {
 
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1', eventsRoutes); 
+app.use('/api/v1', discoverRoutes);
 app.use('/api/v1', browseRoutes);
 app.use('/api/v1', followsRoutes);
 app.use('/api/v1', registrationsRoutes);
