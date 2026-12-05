@@ -9,4 +9,6 @@ module.exports = {
   Notification: require('./Notification'),
   EmailLog: require('./EmailLog'),
   Registration: require('./Registration'),
+  Favourite: require('./Favourite'),
+  Reminder: require('./Reminder'),
 };

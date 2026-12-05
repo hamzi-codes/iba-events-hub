@@ -41,6 +41,7 @@ function serializeHistoryEntry(entry) {
 // categories is the result of loadActiveCategories() (services/eventCategories.js),
 // read once per request. Without it, eventCategories is [].
 // extra.myRegistration is { status, registeredAt } for the logged-in student, or null.
+// extra.isFavourite is true when the logged-in user starred the event.
 function serializeEvent(event, history, categories, extra) {
   const org = event.organisationId && event.organisationId.name ? event.organisationId : null;
   const creator = event.createdBy && event.createdBy.fullName ? event.createdBy : null;
@@ -61,6 +62,7 @@ function serializeEvent(event, history, categories, extra) {
     registeredCount: event.registeredCount || 0,
     seatsLeft: seatsLeft(event),
     myRegistration: (extra && extra.myRegistration) || null,
+    isFavourite: Boolean(extra && extra.isFavourite),
     attendanceEnabled: event.attendanceEnabled,
     speakerName: event.speakerName || null,
     speakerDesignation: event.speakerDesignation || null,
