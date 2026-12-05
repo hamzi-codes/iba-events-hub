@@ -11,4 +11,5 @@ module.exports = {
   Registration: require('./Registration'),
   Favourite: require('./Favourite'),
   Reminder: require('./Reminder'),
+  Certificate: require('./Certificate'),
 };

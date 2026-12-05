@@ -64,6 +64,7 @@ function serializeEvent(event, history, categories, extra) {
     myRegistration: (extra && extra.myRegistration) || null,
     isFavourite: Boolean(extra && extra.isFavourite),
     attendanceEnabled: event.attendanceEnabled,
+    attendanceFinalised: Boolean(event.attendanceFinalised),
     speakerName: event.speakerName || null,
     speakerDesignation: event.speakerDesignation || null,
     presenterName: event.presenterName || null,

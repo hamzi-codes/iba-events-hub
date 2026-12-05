@@ -22,6 +22,8 @@ const eventSchema = new mongoose.Schema(
     registrationRequired: { type: Boolean, default: false },
     registeredCount: { type: Number, min: 0, default: 0 }, // ACTIVE registrations, kept by register and cancel (D18)
     attendanceEnabled: { type: Boolean, default: false }, // used in Sprint 2
+    attendanceFinalised: { type: Boolean, default: false }, // set by Finish attendance (D20)
+    attendanceFinalisedAt: { type: Date, default: null },
     speakerName: { type: String, trim: true, default: '' },
     speakerDesignation: { type: String, trim: true, default: '' },
     presenterName: { type: String, trim: true, default: '' },
