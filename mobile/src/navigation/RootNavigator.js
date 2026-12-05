@@ -18,6 +18,9 @@ import { getHomeRoute } from './roleHome';
 
 const Stack = createNativeStackNavigator();
 
+// Tab sets that include the Browse tab (students, organisers and multi-role accounts).
+const HAS_BROWSE = ['StudentTabs', 'OrganiserTabs', 'MultiRoleTabs'];
+
 const TABS = { AdminTabs, ApproverTabs, MultiRoleTabs, OrganiserTabs, StudentTabs };
 
 // Logged out: the auth screens. Logged in: the tabs for the user's roles.
@@ -40,6 +43,11 @@ export default function RootNavigator() {
     let active = true;
     if (!user) {
       setFollowState('unknown');
+      return undefined;
+    }
+    // Only accounts that have the Browse tab see it. Approver-only and admin accounts cannot browse.
+    if (!HAS_BROWSE.includes(getHomeRoute(user))) {
+      setFollowState('done');
       return undefined;
     }
     getFlag(`followShown.${user.id}`).then((shown) => {
