@@ -5,6 +5,7 @@ const Organisation = require('../models/Organisation');
 const { ApiError, asyncHandler } = require('../middleware/errorHandler');
 const { hasAffiliation, affiliatedOrgIds } = require('../middleware/roles');
 const { validateEventInput } = require('../services/eventRules');
+const { suggestAlternatives } = require('../services/alternatives');
 const { findConflict, findEarlierClaim, conflictMessage, withVenueLock } = require('../services/conflict');
 const { notifyApproversNewSubmission, notifyEventCancelled } = require('../services/notify');
 const { EVENT_POPULATE, serializeEvent } = require('../utils/serializers');
@@ -89,8 +90,25 @@ const conflictCheck = asyncHandler(async (req, res) => {
     excludeEventId,
   });
   if (!clash) return res.json({ conflict: false });
+  // Up to 3 other slots (SB2-35, Could). The check must never fail because of this, so any
+  // problem just means no suggestions.
+  let alternatives = [];
+  try {
+    const capacity = Number.parseInt(req.query.capacity, 10);
+    alternatives = await suggestAlternatives({
+      venueId,
+      startAt: new Date(startAt),
+      endAt: new Date(endAt),
+      clash,
+      capacity: Number.isInteger(capacity) ? capacity : undefined,
+      excludeEventId,
+    });
+  } catch (err) {
+    console.error('alternatives failed:', err.message);
+  }
   return res.json({
     conflict: true,
+    alternatives,
     clashingEvent: {
       id: clash.id,
       title: clash.title,
