@@ -1,4 +1,5 @@
 import { mockEnabled } from '../config';
+import { cached } from '../utils/offlineCache';
 import client from './client';
 import * as mock from './mock/mockDiscover';
 
@@ -9,8 +10,10 @@ const useMock = () => mockEnabled('discover');
 // GET /settings/event-categories -> [{ key, name, upcomingCount }] (active ones, in the admin's order)
 export async function getEventCategories() {
   if (useMock()) return mock.getEventCategories();
-  const { data } = await client.get('/settings/event-categories');
-  return Array.isArray(data) ? data : data.categories || [];
+  return cached('event-categories', async () => {
+    const { data } = await client.get('/settings/event-categories');
+    return Array.isArray(data) ? data : data.categories || [];
+  });
 }
 
 // GET /calendar?month=YYYY-MM&category=&eventCategory= -> [{ id, title, startAt, endAt, organisationName, category, eventCategories, status }]
@@ -19,8 +22,10 @@ export async function getCalendar({ month, category, eventCategory }) {
   const params = { month };
   if (category && category !== 'all') params.category = category;
   if (eventCategory) params.eventCategory = eventCategory;
-  const { data } = await client.get('/calendar', { params });
-  return Array.isArray(data) ? data : data.events || [];
+  return cached(`calendar:${month}:${category || 'all'}:${eventCategory || ''}`, async () => {
+    const { data } = await client.get('/calendar', { params });
+    return Array.isArray(data) ? data : data.events || [];
+  });
 }
 
 // GET /events/search -> { total, items }. eventCategory is a list of keys, sent as a comma list.
