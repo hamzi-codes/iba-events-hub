@@ -12,6 +12,12 @@ const EVENT_POPULATE = [
   { path: 'createdBy', select: 'fullName' },
 ];
 
+// Empty (null) when registration is not required or there is no capacity.
+function seatsLeft(event) {
+  if (!event.registrationRequired || event.capacity == null) return null;
+  return Math.max(0, event.capacity - (event.registeredCount || 0));
+}
+
 function serializeVenue(venue) {
   if (!venue || !venue.name) return null; // online event, or venue not populated
   return { id: String(venue._id), name: venue.name, capacity: venue.capacity };
@@ -34,7 +40,8 @@ function serializeHistoryEntry(entry) {
 // serializeHistoryEntry results) only when the caller is allowed to see it.
 // categories is the result of loadActiveCategories() (services/eventCategories.js),
 // read once per request. Without it, eventCategories is [].
-function serializeEvent(event, history, categories) {
+// extra.myRegistration is { status, registeredAt } for the logged-in student, or null.
+function serializeEvent(event, history, categories, extra) {
   const org = event.organisationId && event.organisationId.name ? event.organisationId : null;
   const creator = event.createdBy && event.createdBy.fullName ? event.createdBy : null;
   const out = {
@@ -51,6 +58,9 @@ function serializeEvent(event, history, categories) {
     venue: event.isOnline ? null : serializeVenue(event.venueId),
     capacity: event.capacity,
     registrationRequired: event.registrationRequired,
+    registeredCount: event.registeredCount || 0,
+    seatsLeft: seatsLeft(event),
+    myRegistration: (extra && extra.myRegistration) || null,
     attendanceEnabled: event.attendanceEnabled,
     speakerName: event.speakerName || null,
     speakerDesignation: event.speakerDesignation || null,
@@ -95,5 +105,6 @@ module.exports = {
   serializeHistoryEntry,
   serializeUser,
   serializeVenue,
+  seatsLeft,
   idOf,
 };

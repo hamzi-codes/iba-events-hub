@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { Organisation, Venue, Setting, Event, User } = require('../models');
+const { Organisation, Venue, Setting, Event, User, Registration } = require('../models');
 const { CATEGORIES } = require('../models/Organisation');
 const { ApiError } = require('../middleware/errorHandler');
 const { followedSet } = require('./followsController');
@@ -24,6 +24,12 @@ function requireCategory(value) {
     });
   }
   return value;
+}
+
+// The logged-in student's registration for each event: Map eventId -> { status, registeredAt }.
+async function myRegistrationMap(userId, eventIds) {
+  const rows = await Registration.find({ userId, eventId: { $in: eventIds } }).lean();
+  return new Map(rows.map((r) => [String(r.eventId), { status: r.status, registeredAt: r.registeredAt.toISOString() }]));
 }
 
 // FR-BRW-01
@@ -119,7 +125,8 @@ async function listOrganisationEvents(req, res) {
     .populate(EVENT_POPULATE);
 
   const categories = await loadActiveCategories();
-  res.json(events.map((e) => serializeEvent(e, undefined, categories)));
+  const mine = await myRegistrationMap(req.user._id, events.map((e) => e._id));
+  res.json(events.map((e) => serializeEvent(e, undefined, categories, { myRegistration: mine.get(String(e._id)) })));
 }
 
 // FR-BRW-05, 06. A hidden event looks exactly like a missing one (404).
@@ -137,7 +144,10 @@ async function getEvent(req, res, next) {
     const map = await loadHistory([event._id]);
     history = map.get(String(event._id)) || [];
   }
-  return res.json(serializeEvent(event, history, await loadActiveCategories()));
+  const mine = await myRegistrationMap(req.user._id, [event._id]);
+  return res.json(
+    serializeEvent(event, history, await loadActiveCategories(), { myRegistration: mine.get(String(event._id)) })
+  );
 }
 
 // FR-SUB-02: active venues for the event form

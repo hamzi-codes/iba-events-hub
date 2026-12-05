@@ -8,4 +8,5 @@ module.exports = {
   Follow: require('./Follow'),
   Notification: require('./Notification'),
   EmailLog: require('./EmailLog'),
+  Registration: require('./Registration'),
 };

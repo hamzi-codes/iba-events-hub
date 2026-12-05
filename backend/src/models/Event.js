@@ -20,6 +20,7 @@ const eventSchema = new mongoose.Schema(
     isOnline: { type: Boolean, default: false },
     capacity: { type: Number, min: 1, default: null },
     registrationRequired: { type: Boolean, default: false },
+    registeredCount: { type: Number, min: 0, default: 0 }, // ACTIVE registrations, kept by register and cancel (D18)
     attendanceEnabled: { type: Boolean, default: false }, // used in Sprint 2
     speakerName: { type: String, trim: true, default: '' },
     speakerDesignation: { type: String, trim: true, default: '' },
