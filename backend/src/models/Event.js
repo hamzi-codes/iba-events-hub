@@ -31,6 +31,9 @@ const eventSchema = new mongoose.Schema(
     // When the event last entered a status that holds a venue slot (create, resubmit,
     // submit a draft). The older claim wins a race for the same slot (D26, doc 6.12).
     slotClaimedAt: { type: Date, default: null },
+    // 48-hour approver reminder (SB2-06, doc 6.11)
+    approverReminderCount: { type: Number, default: 0 },
+    lastApproverReminderAt: { type: Date, default: null },
     cancelledAfterApproval: { type: Boolean, default: false },
     cancellationReason: { type: String, trim: true, default: null },
   },
