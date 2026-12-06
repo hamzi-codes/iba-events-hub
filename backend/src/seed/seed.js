@@ -630,19 +630,24 @@ async function seedDemoData(orgs, venues, users) {
   if (thesis) await alert(dean, 'APPROVER_ALERT', 'New event waiting: MS Thesis Defence', 'SMCS submitted an event.', thesis, 10, true);
 
   // ----- email log, for the admin Delivery failures screen -----
-  const mail = async (to, type, subject, status, hoursAgo, error, event) => {
+  // bodyText is stored for the retryable kinds, so Retry works on the failed demo rows.
+  // Existing rows from an earlier seed get the body added too.
+  const mail = async (to, type, subject, status, hoursAgo, error, event, bodyText = '') => {
     const exists = await EmailLog.findOne({ to, type, subject });
-    if (exists) return;
+    if (exists) {
+      if (bodyText && !exists.bodyText) await EmailLog.updateOne({ _id: exists._id }, { $set: { bodyText } });
+      return;
+    }
     await EmailLog.create({
-      to, type, subject, status, attempts: status === 'FAILED' ? 3 : 1, lastError: error || null,
+      to, type, subject, bodyText, status, attempts: status === 'FAILED' ? 3 : 1, lastError: error || null,
       eventId: event ? event._id : null, createdAt: ago(hoursAgo), lastAttemptAt: ago(hoursAgo),
     });
   };
   await mail(`student.test${D}`, 'NEW_EVENT', 'New event: Kaggle Night', 'SENT', 5, null, ev.kaggle);
   await mail(`student2.test${D}`, 'NEW_EVENT', 'New event: Kaggle Night', 'SENT', 6, null, ev.kaggle);
   await mail(`student.test${D}`, 'REGISTRATION_CONFIRMED', 'You are registered: Kaggle Night', 'SENT', 30, null, ev.kaggle);
-  await mail(`student3.test${D}`, 'NEW_EVENT', 'New event: Internship Fair Prep Session', 'FAILED', 19, 'Mail relay timed out', ev.internprep);
-  await mail(`student4.test${D}`, 'REGISTRATION_CONFIRMED', 'You are registered: Machine Learning Bootcamp', 'FAILED', 18, 'Mail relay refused the message (429)', ev.bootcamp);
+  await mail(`student3.test${D}`, 'NEW_EVENT', 'New event: Internship Fair Prep Session', 'FAILED', 19, 'Mail relay timed out', ev.internprep, 'A new event is open for registration: Internship Fair Prep Session.');
+  await mail(`student4.test${D}`, 'REGISTRATION_CONFIRMED', 'You are registered: Machine Learning Bootcamp', 'FAILED', 18, 'Mail relay refused the message (429)', ev.bootcamp, 'You are registered for Machine Learning Bootcamp. See you there.');
   await mail(`student2.test${D}`, 'CERTIFICATE', 'Your certificate: Resume Clinic', 'FAILED', 48, 'Mail relay timed out', ev.resume);
 
   // registeredCount must match the ACTIVE registrations (doc 6.2)
