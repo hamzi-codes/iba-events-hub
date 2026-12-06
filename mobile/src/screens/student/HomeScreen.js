@@ -14,6 +14,7 @@ import ErrorBanner from '../../components/ErrorBanner';
 import LoadingView from '../../components/LoadingView';
 import LogoTile from '../../components/LogoTile';
 import useLoad from '../../hooks/useLoad';
+import { fonts } from '../../theme/theme';
 
 // Screen 5: Home (BRW-01, BRW-06). GET /categories.
 // Three cards: Societies, Schools, Departments, each with the number of organisations.
@@ -38,7 +39,7 @@ export default function HomeScreen({ navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: theme.colors.background }}>
-        <Appbar.Content title="IBA Events" titleStyle={{ fontWeight: '700' }} />
+        <Appbar.Content title="IBA Events" titleStyle={{ fontFamily: fonts.bold }} />
         <View>
           <Appbar.Action
             icon="bell-outline"
@@ -133,7 +134,7 @@ const styles = StyleSheet.create({
   switch: { paddingHorizontal: 16 },
   categoryRow: { marginBottom: 14 },
   categoryChip: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, marginRight: 8 },
-  categoryName: { fontWeight: '700' },
+  categoryName: { fontFamily: fonts.bold },
   categoryCount: { fontSize: 12 },
   card: {
     flexDirection: 'row',
@@ -144,6 +145,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   cardText: { flex: 1, marginLeft: 14 },
-  cardTitle: { fontSize: 18, fontWeight: '700' },
+  cardTitle: { fontSize: 18, fontFamily: fonts.bold },
   cardSub: { marginTop: 2 },
 });

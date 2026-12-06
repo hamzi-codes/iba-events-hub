@@ -9,6 +9,7 @@ import LoadingView from '../../components/LoadingView';
 import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
 import useBottomInset from '../../utils/useBottomInset';
+import { fonts } from '../../theme/theme';
 
 // S2-10: Follow organisations, shown once after the first login (NOT-01).
 // Organisations are grouped by category. Tap to follow or unfollow, then Continue or Skip.
@@ -86,7 +87,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, paddingBottom: 24 },
   intro: { marginBottom: 12 },
-  heading: { fontSize: 18, fontWeight: '700', marginTop: 12, marginBottom: 8 },
+  heading: { fontSize: 18, fontFamily: fonts.bold, marginTop: 12, marginBottom: 8 },
   org: { marginBottom: 8 },
   orgContent: { justifyContent: 'flex-start' },
   footer: { flexDirection: 'row', justifyContent: 'space-between', padding: 12, borderTopWidth: 1 },

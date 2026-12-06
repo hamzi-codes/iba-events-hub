@@ -11,6 +11,7 @@ import LoadingView from '../../components/LoadingView';
 import LogoPlaceholder from '../../components/LogoPlaceholder';
 import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
+import { fonts } from '../../theme/theme';
 
 // Screen 7: Organisation page (BRW-03, 04, 07).
 // GET /organisations/:id and GET /organisations/:id/events?when=
@@ -88,7 +89,7 @@ export default function OrganisationPageScreen({ navigation, route }) {
               style={[styles.tab, selected && { borderBottomColor: theme.colors.primary }]}
               testID={`org-tab-${t.key}`}
             >
-              <Text style={[styles.tabText, selected && { fontWeight: '700', color: theme.colors.primary }]}>{t.label}</Text>
+              <Text style={[styles.tabText, selected && { fontFamily: fonts.bold, color: theme.colors.primary }]}>{t.label}</Text>
             </Pressable>
           );
         })}

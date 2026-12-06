@@ -4,6 +4,7 @@ import { Chip, HelperText, Text, useTheme } from 'react-native-paper';
 
 import { getEventCategories } from '../api/discover';
 import useLoad from '../hooks/useLoad';
+import { fonts } from '../theme/theme';
 
 // S2-25: optional "Category (up to 3)" under Event type. GET /settings/event-categories.
 // Tap a chip to choose or un-choose it. When 3 are chosen the others are disabled and the
@@ -53,7 +54,7 @@ export default function CategoryPicker({ value, onChange, error }) {
 
 const styles = StyleSheet.create({
   wrapper: { marginBottom: 12 },
-  label: { marginBottom: 6, fontWeight: '600' },
+  label: { marginBottom: 6, fontFamily: fonts.semibold },
   row: { flexDirection: 'row', flexWrap: 'wrap' },
   chip: { marginRight: 6, marginBottom: 6 },
 });

@@ -16,6 +16,7 @@ import LoadingView from '../../components/LoadingView';
 import SegmentTabs from '../../components/SegmentTabs';
 import useLoad from '../../hooks/useLoad';
 import { friendlyError } from '../../utils/eventState';
+import { fonts } from '../../theme/theme';
 
 // S2-06: My events > Registrations (FR-REG-04). GET /my/registrations?when=upcoming|past.
 // Each row shows a chip Registered or Cancelled. An upcoming registered event has
@@ -219,9 +220,9 @@ export default function MyEventsScreen({ navigation }) {
 const styles = StyleSheet.create({
   sections: { paddingHorizontal: 16 },
   certRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-  certTitle: { fontWeight: '700' },
+  certTitle: { fontFamily: fonts.bold },
   flex: { flex: 1 },
   content: { paddingHorizontal: 16, paddingBottom: 32 },
-  chip: { fontSize: 12, fontWeight: '600', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, overflow: 'hidden', alignSelf: 'flex-start' },
+  chip: { fontSize: 12, fontFamily: fonts.semibold, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, overflow: 'hidden', alignSelf: 'flex-start' },
   cancel: { alignSelf: 'flex-end', marginTop: -6, marginBottom: 8 },
 });

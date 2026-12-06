@@ -8,6 +8,7 @@ import FormField from '../../components/FormField';
 import LogoPlaceholder from '../../components/LogoPlaceholder';
 import { useAuth } from '../../context/AuthContext';
 import { validateLogin } from '../../utils/validators';
+import { fonts, palette } from '../../theme/theme';
 
 // Screen 1: Login (FR-AUT-03, 04). POST /auth/login via AuthContext.login().
 // One generic message for wrong email or wrong password. Locked and deactivated accounts
@@ -58,7 +59,7 @@ export default function LoginScreen({ navigation, route }) {
   return (
     <AuthLayout>
       <Text variant="titleLarge" style={styles.brand}>
-        IBA EVENTS HUB
+        IBA Events Hub
       </Text>
       <LogoPlaceholder />
       <View style={styles.form} />
@@ -130,7 +131,7 @@ export default function LoginScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  brand: { textAlign: 'center', fontWeight: '700', marginBottom: 16 },
+  brand: { textAlign: 'center', fontFamily: fonts.headingBold, color: palette.primaryDark, marginBottom: 16 },
   form: { height: 16 },
   actions: { marginTop: 8 },
   link: { marginTop: 8 },

@@ -19,6 +19,7 @@ import { isStudentOnly } from '../../navigation/roleHome';
 import { friendlyError, registerButtonState } from '../../utils/eventState';
 import { useOffline } from '../../utils/offlineCache';
 import { addEventToPhoneCalendar } from '../../utils/phoneCalendar';
+import { fonts } from '../../theme/theme';
 
 // Screen 8: Event details (BRW-05, 06). GET /events/:id.
 // Title, organiser, type, date, start and end, venue, capacity, speaker (only if present),
@@ -222,7 +223,7 @@ const styles = StyleSheet.create({
   image: { height: 110, backgroundColor: '#DADCE0', alignItems: 'center', justifyContent: 'center', borderRadius: 4, marginBottom: 14 },
   pill: { marginBottom: 8 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 6 },
-  title: { fontWeight: '700', marginTop: 6 },
+  title: { fontFamily: fonts.bold, marginTop: 6 },
   info: { color: '#14502B', marginTop: 8 },
   actions: { flexDirection: 'row', marginTop: 10 },
   gap: { marginLeft: 8 },
@@ -232,5 +233,5 @@ const styles = StyleSheet.create({
   registerButton: { marginTop: 16 },
   registerContent: { height: 46 },
   descriptionBox: { marginTop: 16 },
-  descriptionLabel: { fontWeight: '700', marginBottom: 4 },
+  descriptionLabel: { fontFamily: fonts.bold, marginBottom: 4 },
 });

@@ -9,6 +9,7 @@ import ErrorBanner from '../../components/ErrorBanner';
 import LoadingView from '../../components/LoadingView';
 import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
+import { fonts } from '../../theme/theme';
 
 // Screen 23: Organisations (ADM-03, 04). GET /admin/organisations?category=&includeInactive=true.
 // Tabs Societies, Schools, Departments. Active and inactive are in one list. "+ New" adds one.
@@ -79,6 +80,6 @@ const styles = StyleSheet.create({
   new: { alignSelf: 'flex-end', marginBottom: 10 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1 },
   text: { flex: 1 },
-  name: { fontSize: 16, fontWeight: '700' },
+  name: { fontSize: 16, fontFamily: fonts.bold },
   small: { fontSize: 12, marginTop: 2 },
 });

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Chip, HelperText, Text, TextInput, useTheme } from 'react-native-paper';
 
 import { getUsers } from '../api/admin';
+import { fonts } from '../theme/theme';
 
 // "Type an email and pick from matches" (screen 24). Chosen accounts show as chips with an x.
 // onChange receives the whole list: [{ id, fullName, email }].
@@ -106,7 +107,7 @@ const styles = StyleSheet.create({
   chip: { marginRight: 6, marginBottom: 6 },
   results: { borderWidth: 1, borderRadius: 4, marginTop: 4, backgroundColor: '#FFFFFF' },
   result: { paddingVertical: 10, paddingHorizontal: 12 },
-  resultName: { fontWeight: '600' },
+  resultName: { fontFamily: fonts.semibold },
   resultEmail: { fontSize: 12 },
   note: { padding: 12, fontSize: 13 },
 });

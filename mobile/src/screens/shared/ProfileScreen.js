@@ -8,6 +8,7 @@ import ChangePasswordDialog from '../../components/ChangePasswordDialog';
 import ErrorBanner from '../../components/ErrorBanner';
 import FormField from '../../components/FormField';
 import { useAuth } from '../../context/AuthContext';
+import { fonts } from '../../theme/theme';
 
 // Screen 4: Profile (FR-AUT-04). Same screen for every role.
 // Shows name, email (read only), role or roles, and Log Out.
@@ -171,7 +172,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 24, paddingTop: 16, paddingBottom: 32 },
   logout: { marginTop: 16 },
   saveName: { alignSelf: 'flex-start', marginBottom: 8 },
-  heading: { fontWeight: '700', marginTop: 16, marginBottom: 4 },
+  heading: { fontFamily: fonts.bold, marginTop: 16, marginBottom: 4 },
   switchRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 6 },
   note: { fontSize: 12, marginTop: 4 },
 });

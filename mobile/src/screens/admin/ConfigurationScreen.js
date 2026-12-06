@@ -12,6 +12,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import SegmentTabs from '../../components/SegmentTabs';
 import useLoad from '../../hooks/useLoad';
 import { LOCKED_EVENT_TYPES } from '../../utils/lockedTypes';
+import { fonts } from '../../theme/theme';
 
 // S2-23 and S2-27: Configuration (ADM-06, CAT-01). GET and PUT /admin/settings.
 // Three sections (decision D37), each with its own Save: Accepted email domains, Event types
@@ -306,7 +307,7 @@ const styles = StyleSheet.create({
   item: { flexDirection: 'row', alignItems: 'center', paddingVertical: 2 },
   lock: { marginHorizontal: 12 },
   group: { marginBottom: 12 },
-  groupTitle: { fontWeight: '700', marginTop: 6, marginBottom: 4 },
+  groupTitle: { fontFamily: fonts.bold, marginTop: 6, marginBottom: 4 },
   addRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
   addButton: { marginLeft: 8 },
   count: { fontSize: 12, marginTop: 4 },

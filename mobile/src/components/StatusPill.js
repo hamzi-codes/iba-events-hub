@@ -1,15 +1,16 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
+import { fonts } from '../theme/theme';
 
 // Small label for an event status. The word is always shown, so colour is never the only clue.
 const STYLES = {
-  DRAFT: { label: 'Draft', bg: '#E3EDFB', fg: '#123A6B' },
-  PENDING: { label: 'Pending', bg: '#FFF4D6', fg: '#5E4500' },
-  CHANGES_REQUESTED: { label: 'Changes requested', bg: '#FFE5D0', fg: '#6E3200' },
-  APPROVED: { label: 'Approved', bg: '#DDF3E4', fg: '#14502B' },
+  DRAFT: { label: 'Draft', bg: '#E8EFFC', fg: '#0E2A63' },
+  PENDING: { label: 'Pending', bg: '#FFF3DC', fg: '#9A5B00' },
+  CHANGES_REQUESTED: { label: 'Changes requested', bg: '#FFE8D6', fg: '#8A3B00' },
+  APPROVED: { label: 'Approved', bg: '#E1F5F1', fg: '#0B6558' },
   REJECTED: { label: 'Rejected', bg: '#FCE8E6', fg: '#5C1410' },
-  CANCELLED: { label: 'Cancelled', bg: '#E6E8EB', fg: '#2F343A' },
+  CANCELLED: { label: 'Cancelled', bg: '#EAEEF5', fg: '#3A4660' },
 };
 
 export default function StatusPill({ status, testID }) {
@@ -23,6 +24,6 @@ export default function StatusPill({ status, testID }) {
 }
 
 const styles = StyleSheet.create({
-  pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, alignSelf: 'flex-start' },
-  text: { fontSize: 12, fontWeight: '600' },
+  pill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, alignSelf: 'flex-start' },
+  text: { fontSize: 12, fontFamily: fonts.semibold },
 });

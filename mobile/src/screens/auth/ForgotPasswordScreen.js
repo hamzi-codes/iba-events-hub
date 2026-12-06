@@ -7,6 +7,7 @@ import AuthLayout from '../../components/AuthLayout';
 import ErrorBanner from '../../components/ErrorBanner';
 import FormField from '../../components/FormField';
 import { isEmail } from '../../utils/validators';
+import { fonts } from '../../theme/theme';
 
 // S2-13 (1 of 2): Forgot password (AUT-05). POST /auth/forgot-password { email }.
 // The server gives the same answer for every email, so this screen never says whether the
@@ -68,7 +69,7 @@ export default function ForgotPasswordScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  title: { textAlign: 'center', fontWeight: '700', marginBottom: 12 },
+  title: { textAlign: 'center', fontFamily: fonts.bold, marginBottom: 12 },
   text: { marginBottom: 16 },
   button: { marginTop: 8 },
 });

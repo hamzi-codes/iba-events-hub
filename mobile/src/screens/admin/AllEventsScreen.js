@@ -12,6 +12,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import StatusPill from '../../components/StatusPill';
 import useLoad from '../../hooks/useLoad';
 import { formatDateTime } from '../../utils/dates';
+import { fonts } from '../../theme/theme';
 
 // Screen 26: All events, read-only (ADM-07). GET /admin/events?status=.
 // Search (title or organisation, on the phone) and status chips. Tap an event to see its
@@ -91,6 +92,6 @@ const styles = StyleSheet.create({
   chip: { marginRight: 8, marginBottom: 8 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1 },
   text: { flex: 1, marginHorizontal: 12 },
-  name: { fontSize: 15, fontWeight: '700' },
+  name: { fontSize: 15, fontFamily: fonts.bold },
   small: { fontSize: 12, marginTop: 1 },
 });

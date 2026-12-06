@@ -13,6 +13,7 @@ import { useEventForm } from '../../context/EventFormContext';
 import useLoad from '../../hooks/useLoad';
 import { formatDay, formatTime, toUtcIso } from '../../utils/dates';
 import { FIELD_LABELS, ONLINE, buildPayload, mapServerFields } from '../../utils/eventForm';
+import { fonts } from '../../theme/theme';
 
 // Screen 12: Review and submit (SUB-06, APR-01). POST /events.
 // Shows every value, who it goes to, and "Hidden from students until approved".
@@ -107,7 +108,7 @@ export default function NewEventReviewScreen({ navigation }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, paddingBottom: 40 },
-  title: { fontWeight: '700', marginBottom: 10 },
+  title: { fontFamily: fonts.bold, marginBottom: 10 },
   box: { borderWidth: 1, borderRadius: 4, padding: 12, marginBottom: 14 },
   goesTo: { alignItems: 'center' },
   center: { textAlign: 'center' },

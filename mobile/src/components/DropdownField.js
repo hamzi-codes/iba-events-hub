@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { fonts } from '../theme/theme';
 
 // A box that opens a list of choices. Label above, error text below (same look as FormField).
 // options: [{ value, label }]. onChange(value, option).
@@ -82,6 +83,6 @@ const styles = StyleSheet.create({
   spacer: { height: 8 },
   scrollArea: { maxHeight: 320, paddingHorizontal: 0 },
   option: { paddingVertical: 14, paddingHorizontal: 24, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  optionSelected: { fontWeight: '700' },
+  optionSelected: { fontFamily: fonts.bold },
   none: { padding: 24 },
 });

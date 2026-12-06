@@ -10,6 +10,7 @@ import LoadingView from '../../components/LoadingView';
 import LogoTile from '../../components/LogoTile';
 import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
+import { fonts } from '../../theme/theme';
 
 // Screen 21: Users (ADM-01). GET /admin/users?search=&role=&status=.
 // Search by name or email (about 300 ms after the last key), role chips, status chips.
@@ -105,6 +106,6 @@ const styles = StyleSheet.create({
   chip: { marginRight: 8, marginBottom: 8 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1 },
   text: { flex: 1, marginLeft: 12 },
-  name: { fontSize: 16, fontWeight: '700' },
+  name: { fontSize: 16, fontFamily: fonts.bold },
   small: { fontSize: 12, marginTop: 1 },
 });

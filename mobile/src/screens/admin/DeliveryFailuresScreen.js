@@ -11,6 +11,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
 import { formatDateTime } from '../../utils/dates';
 import { NOTIFICATION_LABELS, labelFor } from '../../utils/notificationTypes';
+import { fonts } from '../../theme/theme';
 
 // S2-21: Delivery failures (NOT-09, ADM-07). GET /admin/delivery-failures?type=&status=.
 // Email only (there is no Push chip). Filters for the status and the message type, and one row
@@ -116,7 +117,7 @@ const styles = StyleSheet.create({
   types: { marginBottom: 8 },
   chip: { marginRight: 8, marginBottom: 6 },
   row: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-  type: { fontWeight: '700' },
+  type: { fontFamily: fonts.bold },
   meta: { fontSize: 12, marginTop: 2 },
   retry: { alignSelf: 'flex-start', marginTop: 8 },
 });
