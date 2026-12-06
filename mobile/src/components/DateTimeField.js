@@ -4,6 +4,7 @@ import { Button, Dialog, HelperText, Portal, Text, useTheme } from 'react-native
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { formatDateString, formatTimeString, todayString } from '../utils/dates';
+import { palette } from '../theme/theme';
 
 // A date or time box. The value is plain text in Pakistan time: "2026-11-24" or "17:00".
 // Android shows its own picker dialog, iPhone shows a spinner in a dialog (Done to confirm).
@@ -52,7 +53,7 @@ export default function DateTimeField({ label, mode, value, onChange, error, pla
         onChange={(event) => onChange(event.target.value)}
         aria-label={label}
         data-testid={testID}
-        style={{ height: 44, fontSize: 16, padding: '0 12px', borderRadius: 4, border: `1px solid ${error ? theme.colors.error : theme.colors.outline}`, width: '100%', boxSizing: 'border-box' }}
+        style={{ height: 44, fontSize: 16, padding: '0 12px', borderRadius: 12, border: `1px solid ${error ? theme.colors.error : theme.colors.outline}`, width: '100%', boxSizing: 'border-box' }}
       />
     );
   } else {
@@ -76,7 +77,7 @@ export default function DateTimeField({ label, mode, value, onChange, error, pla
           style={boxStyle}
           testID={testID}
         >
-          <Text style={[styles.value, !shown && { color: '#8A919C' }]}>{shown || placeholder}</Text>
+          <Text style={[styles.value, !shown && { color: palette.textMuted }]}>{shown || placeholder}</Text>
           <MaterialCommunityIcons name={mode === 'date' ? 'calendar-month-outline' : 'clock-outline'} size={20} color={theme.colors.onSurface} />
         </Pressable>
         {open && Platform.OS === 'android' ? (
@@ -140,7 +141,7 @@ const styles = StyleSheet.create({
   box: {
     minHeight: 44,
     borderWidth: 1,
-    borderRadius: 4,
+    borderRadius: 12,
     paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',

@@ -27,6 +27,18 @@ const userSchema = new mongoose.Schema(
     verifyCodeExpiresAt: { type: Date, default: null },
     verifyResendCount: { type: Number, default: 0 },
     verifyResendWindowStart: { type: Date, default: null },
+    notificationPrefs: {
+      newEventEmail: { type: Boolean, default: true },
+      newEventInApp: { type: Boolean, default: true },
+    },
+    // Password reset (SB2-30, doc 6.1 and 7.1). The code is stored only as a hash.
+    passwordResetCodeHash: { type: String, default: null },
+    passwordResetExpiresAt: { type: Date, default: null },
+    passwordResetAttempts: { type: Number, default: 0 }, // wrong guesses on the current code
+    passwordResetRequestCount: { type: Number, default: 0 }, // requests in the current hour
+    passwordResetWindowStart: { type: Date, default: null },
+    // Added to by a password reset or change. A token carries the value it was issued with.
+    tokenVersion: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
     failedLoginCount: { type: Number, default: 0 },
     lockUntil: { type: Date, default: null },
@@ -44,6 +56,12 @@ userSchema.set('toJSON', {
     delete ret.verifyResendWindowStart;
     delete ret.failedLoginCount;
     delete ret.lockUntil;
+    delete ret.passwordResetCodeHash;
+    delete ret.passwordResetExpiresAt;
+    delete ret.passwordResetAttempts;
+    delete ret.passwordResetRequestCount;
+    delete ret.passwordResetWindowStart;
+    delete ret.tokenVersion;
     delete ret.__v;
     return ret;
   },

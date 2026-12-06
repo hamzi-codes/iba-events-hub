@@ -17,6 +17,7 @@ export const EMPTY_FORM = {
   organisationName: '',
   category: '',
   eventType: '',
+  eventCategories: [], // keys of the event categories (topics), 0 to 3
   title: '',
   description: '',
   date: '', // "2026-11-24"
@@ -103,6 +104,7 @@ export function buildPayload(form) {
     capacity: Number(form.capacity),
     registrationRequired: !!form.registrationRequired,
     attendanceEnabled: !!form.attendanceEnabled,
+    eventCategories: form.eventCategories || [],
   };
   if (form.venueChoice === ONLINE) payload.isOnline = true;
   else payload.venueId = form.venueChoice;
@@ -120,6 +122,41 @@ export function buildPayload(form) {
   return payload;
 }
 
+// Save as draft (SUB-12): only a title and the organisation are needed. Everything else is
+// sent only when it has been filled in, and the server checks just the title, the keys and the limit of 3.
+export function validateDraft(form) {
+  const errors = {};
+  if (!form.organisationId) errors.organisationId = 'Choose the organisation this event is for.';
+  if (!form.title.trim()) errors.title = 'Enter a title to save a draft.';
+  else if (form.title.trim().length > 100) errors.title = 'The title can have at most 100 characters.';
+  return errors;
+}
+
+export function buildDraftPayload(form) {
+  const payload = { organisationId: form.organisationId, title: form.title.trim(), saveAsDraft: true };
+  if (form.description.trim()) payload.description = form.description.trim();
+  if (form.eventType) payload.eventType = form.eventType;
+  if (form.date && form.startTime) payload.startAt = toUtcIso(form.date, form.startTime);
+  if (form.date && form.endTime) payload.endAt = toUtcIso(form.date, form.endTime);
+  if (String(form.capacity ?? '').trim() && /^\d+$/.test(String(form.capacity).trim())) payload.capacity = Number(form.capacity);
+  if (form.venueChoice === ONLINE) payload.isOnline = true;
+  else if (form.venueChoice) payload.venueId = form.venueChoice;
+  payload.registrationRequired = !!form.registrationRequired;
+  payload.attendanceEnabled = !!form.attendanceEnabled;
+  payload.eventCategories = form.eventCategories || [];
+  const extra = extraFieldsFor(form.eventType);
+  if (extra === 'speaker') {
+    if (form.speakerName.trim()) payload.speakerName = form.speakerName.trim();
+    if (form.speakerDesignation.trim()) payload.speakerDesignation = form.speakerDesignation.trim();
+  }
+  if (extra === 'thesis') {
+    if (form.presenterName.trim()) payload.presenterName = form.presenterName.trim();
+    if (form.thesisTitle.trim()) payload.thesisTitle = form.thesisTitle.trim();
+    if (form.supervisorName.trim()) payload.supervisorName = form.supervisorName.trim();
+  }
+  return payload;
+}
+
 // Fill the form from an existing event (Edit after Changes Requested, screen 14).
 export function formFromEvent(event) {
   return {
@@ -127,7 +164,8 @@ export function formFromEvent(event) {
     organisationId: event.organisationId,
     organisationName: event.organisationName,
     category: event.category,
-    eventType: event.eventType,
+    eventType: event.eventType || '',
+    eventCategories: (event.eventCategories || []).map((c) => c.key),
     title: event.title,
     description: event.description || '',
     date: toDateString(event.startAt),
@@ -160,6 +198,7 @@ export const mapServerFields = (fields = {}) => {
 export const FIELD_LABELS = {
   organisationId: 'Organisation',
   eventType: 'Event type',
+  eventCategories: 'Category',
   title: 'Title',
   description: 'Description',
   date: 'Date',
@@ -175,4 +214,4 @@ export const FIELD_LABELS = {
 };
 
 // Fields that live on step 1, so errors can send the user to the right step.
-export const STEP1_FIELDS = ['organisationId', 'eventType', 'title', 'description'];
+export const STEP1_FIELDS = ['organisationId', 'eventType', 'eventCategories', 'title', 'description'];

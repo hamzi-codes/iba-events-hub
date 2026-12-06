@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Chip, Text, useTheme } from 'react-native-paper';
+import { Button, Text, useTheme } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { getOrganisations } from '../../api/admin';
@@ -9,6 +9,8 @@ import ErrorBanner from '../../components/ErrorBanner';
 import LoadingView from '../../components/LoadingView';
 import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
+import { fonts } from '../../theme/theme';
+import FilterChip from '../../components/FilterChip';
 
 // Screen 23: Organisations (ADM-03, 04). GET /admin/organisations?category=&includeInactive=true.
 // Tabs Societies, Schools, Departments. Active and inactive are in one list. "+ New" adds one.
@@ -33,9 +35,9 @@ export default function OrganisationsScreen({ navigation, route }) {
         <View style={styles.top}>
           <View style={styles.chips}>
             {TABS.map((tab) => (
-              <Chip key={tab.key} selected={category === tab.key} showSelectedOverlay onPress={() => setCategory(tab.key)} style={styles.chip} testID={`orgs-tab-${tab.key}`}>
+              <FilterChip key={tab.key} selected={category === tab.key} onPress={() => setCategory(tab.key)} style={styles.chip} testID={`orgs-tab-${tab.key}`}>
                 {tab.label}
-              </Chip>
+              </FilterChip>
             ))}
           </View>
         </View>
@@ -79,6 +81,6 @@ const styles = StyleSheet.create({
   new: { alignSelf: 'flex-end', marginBottom: 10 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1 },
   text: { flex: 1 },
-  name: { fontSize: 16, fontWeight: '700' },
+  name: { fontSize: 16, fontFamily: fonts.bold },
   small: { fontSize: 12, marginTop: 2 },
 });

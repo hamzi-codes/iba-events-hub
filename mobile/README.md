@@ -1,4 +1,4 @@
-# IBA Events Hub: mobile app (Team 08, Sprint 1)
+# IBA Events Hub: mobile app (Team 08, Sprints 1 and 2)
 
 React Native with Expo (JavaScript). Built from the Sprint 1 Master Document, Sections 5.1, 6 and 7.
 
@@ -39,3 +39,16 @@ src/
   utils/        dates.js (Pakistan time), validators.js
   theme/        theme.js
 ```
+
+## Sprint 2 additions
+
+- **Student:** Register and cancel (button states from the doc 8.3 table), My events (Registrations, Favourites, Certificates), calendar view and search with event category filters, Category events, follow organisations, Alerts tab with a badge, heart, Remind me (local notifications), Add to calendar.
+- **Organiser:** registrations list, attendance sheet with certificates, category picker, drafts, edit details of an approved event, duplicate an event.
+- **Everyone:** forgot and reset password, full Profile (name, change password, notification switches), "No internet" banner with a saved copy of the main lists.
+- **Admin:** Delivery failures, Notification wording, Configuration (accepted domains, event types, event categories).
+
+Each area has its own switch in `MOCK_OVERRIDES` (`src/config.js`): `registrations`, `alerts`, `discover`, `engagement`, `attendance` are new. Mock demo data: the Kaggle Night event (DSS) has attendance on and two registered students; the password reset code is `123456`.
+
+Extra packages added in Sprint 2: `expo-notifications`, `expo-calendar`, `expo-file-system`, `expo-sharing`, `@react-native-async-storage/async-storage`. Notifications, the calendar, PDF download and the saved copy need a real phone (Expo Go), not the web preview.
+
+The saved copy is in `src/utils/offlineCache.js` and is deleted on log out. Reminder scheduling is in `src/utils/reminders.js`.

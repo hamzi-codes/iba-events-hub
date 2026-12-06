@@ -8,6 +8,9 @@ module.exports = {
     icon: './assets/icon.png',
     userInterfaceStyle: 'light',
     scheme: 'ibaeventshub',
+    plugins: [
+      ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 200, backgroundColor: '#0E2A63' }],
+    ],
     ios: {
       supportsTablet: false,
       bundleIdentifier: 'pk.edu.iba.eventshub',
@@ -15,7 +18,7 @@ module.exports = {
     android: {
       package: 'pk.edu.iba.eventshub',
       adaptiveIcon: {
-        backgroundColor: '#E6F4FE',
+        backgroundColor: '#0E2A63',
         foregroundImage: './assets/android-icon-foreground.png',
         backgroundImage: './assets/android-icon-background.png',
         monochromeImage: './assets/android-icon-monochrome.png',

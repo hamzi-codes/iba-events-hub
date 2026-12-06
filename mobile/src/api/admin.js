@@ -94,3 +94,51 @@ export async function getEvents({ status } = {}) {
   const { data } = await client.get('/admin/events', { params: status ? { status } : {} });
   return asList(data, 'events');
 }
+
+// ---- Sprint 2: delivery failures, notification wording, settings (doc 7.6, 7.9) ----
+
+// GET /admin/delivery-failures?type=&status= -> [{ id, type, to, subject, status, attempts, lastError, createdAt }]. Default status FAILED.
+export async function getDeliveryFailures({ type, status } = {}) {
+  if (useMock()) return mock.getDeliveryFailures({ type, status });
+  const params = {};
+  if (type) params.type = type;
+  if (status) params.status = status;
+  const { data } = await client.get('/admin/delivery-failures', { params });
+  return asList(data, 'failures');
+}
+
+// POST /admin/delivery-failures/:id/retry -> { ok, delivery }
+export async function retryDelivery(id) {
+  if (useMock()) return mock.retryDelivery(id);
+  const { data } = await client.post(`/admin/delivery-failures/${id}/retry`);
+  return data;
+}
+
+// GET /admin/notification-templates -> { templates: { KEY: { subject, body } } }
+export async function getNotificationTemplates() {
+  if (useMock()) return mock.getNotificationTemplates();
+  const { data } = await client.get('/admin/notification-templates');
+  return data.templates || data;
+}
+
+// PUT /admin/notification-templates { templates: { KEY: { subject, body } } } -> the same shape. Only the keys sent change.
+export async function saveNotificationTemplate(key, { subject, body }) {
+  if (useMock()) return mock.saveNotificationTemplate(key, { subject, body });
+  const { data } = await client.put('/admin/notification-templates', { templates: { [key]: { subject, body } } });
+  return data.templates || data;
+}
+
+// GET /admin/settings -> { allowedEmailDomains, eventTypes: { society, school, department }, eventCategories: [{ key, name, isActive, eventCount }] }
+export async function getSettings() {
+  if (useMock()) return mock.getSettings();
+  const { data } = await client.get('/admin/settings');
+  return data;
+}
+
+// PUT /admin/settings with any of the three parts. Returns the same shape as GET.
+// 400 VALIDATION_ERROR has fields.allowedEmailDomains, fields.eventTypes or fields.eventCategories.
+export async function saveSettings(part) {
+  if (useMock()) return mock.saveSettings(part);
+  const { data } = await client.put('/admin/settings', part);
+  return data;
+}

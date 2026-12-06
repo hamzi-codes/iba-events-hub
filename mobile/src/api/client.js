@@ -2,6 +2,7 @@ import axios from 'axios';
 
 import { API_URL } from '../config';
 import { toApiError } from './ApiError';
+import { markOffline, markOnline } from '../utils/offlineCache';
 import { clearToken, getToken } from './tokenStorage';
 
 // One axios instance for the whole app (Master Document 7.5).
@@ -31,9 +32,14 @@ client.interceptors.request.use(async (config) => {
 });
 
 client.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    markOnline(); // a request worked, so the "No internet" banner can go
+    return response;
+  },
   async (error) => {
     const apiError = toApiError(error);
+    if (apiError.code === 'NETWORK_ERROR' || apiError.code === 'TIMEOUT') markOffline(null);
+    else markOnline();
     // A wrong password on the login screen is also a 401, but it is not a lost session.
     // The server answers 403 ACCOUNT_DEACTIVATED on any call once an admin deactivates the
     // user, so that also ends the session (but not on the login call itself).

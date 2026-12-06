@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Chip, FAB, useTheme } from 'react-native-paper';
+import { FAB, useTheme } from 'react-native-paper';
 
 import { getMyEvents } from '../../api/events';
 import EmptyState from '../../components/EmptyState';
@@ -12,11 +12,14 @@ import ScreenHeader from '../../components/ScreenHeader';
 import StatusPill from '../../components/StatusPill';
 import { useEventForm } from '../../context/EventFormContext';
 import useLoad from '../../hooks/useLoad';
+import useBottomInset from '../../utils/useBottomInset';
+import FilterChip from '../../components/FilterChip';
 
 // Screen 9: My submissions (SUB-07). GET /my/events.
-// Status chips and a + button. No Draft chip in Sprint 1.
+// Status chips and a + button. Sprint 2 adds the Draft chip (S2-17).
 const FILTERS = [
   { key: 'ALL', label: 'All' },
+  { key: 'DRAFT', label: 'Draft' },
   { key: 'PENDING', label: 'Pending' },
   { key: 'CHANGES_REQUESTED', label: 'Changes' },
   { key: 'REJECTED', label: 'Rejected' },
@@ -25,6 +28,7 @@ const FILTERS = [
 ];
 const EMPTY_TEXT = {
   ALL: 'You have not submitted any events yet. Tap + to create one.',
+  DRAFT: 'You have no drafts. Use Save as draft while creating an event.',
   PENDING: 'No events are waiting for approval.',
   CHANGES_REQUESTED: 'No events need changes.',
   REJECTED: 'No events have been rejected.',
@@ -33,6 +37,7 @@ const EMPTY_TEXT = {
 };
 
 function Content({ navigation }) {
+  const bottomInset = useBottomInset();
   const theme = useTheme();
   const { startNew } = useEventForm();
   const [filter, setFilter] = useState('ALL');
@@ -50,17 +55,16 @@ function Content({ navigation }) {
           <ErrorBanner message={error?.message} onRetry={error ? reload : undefined} testID="submissions-error" />
           <View style={styles.chips}>
             {FILTERS.map((item) => (
-              <Chip
+              <FilterChip
                 key={item.key}
                 selected={filter === item.key}
-                showSelectedOverlay
                 onPress={() => setFilter(item.key)}
                 style={styles.chip}
                 accessibilityLabel={`Show ${item.label}`}
                 testID={`chip-${item.key}`}
               >
                 {item.label}
-              </Chip>
+              </FilterChip>
             ))}
           </View>
           {data && shown.length === 0 ? <EmptyState message={EMPTY_TEXT[filter]} testID="submissions-empty" /> : null}
@@ -77,7 +81,7 @@ function Content({ navigation }) {
       )}
       <FAB
         icon="plus"
-        style={styles.fab}
+        style={[styles.fab, { bottom: 16 + bottomInset }]}
         accessibilityLabel="New event"
         onPress={() => {
           startNew();

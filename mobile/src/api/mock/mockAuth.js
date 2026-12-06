@@ -192,3 +192,78 @@ export async function getMe() {
 export async function logout() {
   await delay(100);
 }
+
+// ---- Sprint 2: forgot and reset password, profile, preferences (doc 7.7) ----
+const fail = (status, code, message, fields) => new ApiError({ status, code, message, fields });
+const RESET_CODE = '123456'; // the mock "email" always carries this code
+const resetAsks = new Map();
+const preferences = new Map(); // userId -> { newEventEmail, newEventInApp }
+
+const passwordOk = (v) => typeof v === 'string' && v.length >= 8 && /[A-Za-z]/.test(v) && /\d/.test(v);
+
+// Always the same answer, whether or not the email exists (AUT-05).
+export async function forgotPassword({ email }) {
+  await delay();
+  const key = String(email || '').trim().toLowerCase();
+  const count = (resetAsks.get(key) || 0) + 1;
+  resetAsks.set(key, count);
+  if (count > 5) throw fail(429, 'TOO_MANY_REQUESTS', 'Too many codes requested. Wait an hour and try again.');
+  return { message: 'If that email has an account, a 6-digit code is on its way.' };
+}
+
+export async function resetPassword({ email, code, newPassword, confirmPassword }) {
+  await delay();
+  if (code !== RESET_CODE) throw fail(400, 'INVALID_CODE', 'That code is not right. Check your email and try again.');
+  const fields = {};
+  if (!passwordOk(newPassword)) fields.newPassword = 'Use at least 8 characters with at least 1 letter and 1 digit.';
+  if (newPassword !== confirmPassword) fields.confirmPassword = 'The two passwords do not match.';
+  if (Object.keys(fields).length) throw fail(400, 'VALIDATION_ERROR', 'Please fix the highlighted fields.', fields);
+  const user = findByEmail(email);
+  if (user) {
+    user.password = newPassword;
+    user.failedLoginCount = 0;
+    user.lockUntil = null;
+  }
+  return { message: 'Your password was changed. Log in with the new one.' };
+}
+
+export async function updateProfile({ fullName }) {
+  await delay(250);
+  const me = await getCurrentUser();
+  const name = String(fullName || '').trim();
+  if (name.length < 2 || name.length > 60) {
+    throw fail(400, 'VALIDATION_ERROR', 'Please fix the highlighted fields.', { fullName: 'Your name must have 2 to 60 characters.' });
+  }
+  const user = users.find((u) => u.id === me.id);
+  user.fullName = name;
+  return publicUser(user);
+}
+
+export async function changePassword({ currentPassword, newPassword, confirmPassword }) {
+  await delay(300);
+  const me = await getCurrentUser();
+  const user = users.find((u) => u.id === me.id);
+  if (currentPassword !== user.password) {
+    throw fail(400, 'VALIDATION_ERROR', 'Please fix the highlighted fields.', { currentPassword: 'That is not your current password.' });
+  }
+  const fields = {};
+  if (!passwordOk(newPassword)) fields.newPassword = 'Use at least 8 characters with at least 1 letter and 1 digit.';
+  if (newPassword !== confirmPassword) fields.confirmPassword = 'The two passwords do not match.';
+  if (Object.keys(fields).length) throw fail(400, 'VALIDATION_ERROR', 'Please fix the highlighted fields.', fields);
+  user.password = newPassword;
+  return { token: tokenFor(user) };
+}
+
+export async function getPreferences() {
+  await delay(150);
+  const me = await getCurrentUser();
+  return preferences.get(me.id) || { newEventEmail: true, newEventInApp: true };
+}
+
+export async function setPreferences(next) {
+  await delay(200);
+  const me = await getCurrentUser();
+  const value = { newEventEmail: Boolean(next.newEventEmail), newEventInApp: Boolean(next.newEventInApp) };
+  preferences.set(me.id, value);
+  return value;
+}

@@ -19,11 +19,13 @@ export async function getEvent(id) {
 // ---- Organiser endpoints (Master Document 6.4) ----
 const asList = (data, key) => (Array.isArray(data) ? data : (data && data[key]) || []);
 
-// GET /events/conflict-check -> { conflict: false } or { conflict: true, clashingEvent }
-export async function getConflict({ venueId, startAt, endAt, excludeEventId }) {
-  if (useMock()) return mock2.getConflict({ venueId, startAt, endAt, excludeEventId });
+// GET /events/conflict-check -> { conflict: false } or { conflict: true, clashingEvent, alternatives }
+// alternatives: up to 3 of { type, venueId, venueName, startAt, endAt } (SB2-35, may be missing or empty).
+export async function getConflict({ venueId, startAt, endAt, excludeEventId, capacity }) {
+  if (useMock()) return mock2.getConflict({ venueId, startAt, endAt, excludeEventId, capacity });
   const params = { venueId, startAt, endAt };
   if (excludeEventId) params.excludeEventId = excludeEventId;
+  if (Number.isInteger(capacity) && capacity > 0) params.capacity = capacity;
   const { data } = await client.get('/events/conflict-check', { params });
   return data;
 }
@@ -60,5 +62,35 @@ export async function resubmitEvent(id) {
 export async function cancelEvent(id, { reason } = {}) {
   if (useMock()) return mock2.cancelEvent(id, { reason });
   const { data } = await client.post(`/events/${id}/cancel`, reason ? { reason } : {});
+  return data.event || data;
+}
+
+// ---- Drafts and limited edit (Sprint 2 doc 7.5) ----
+
+// POST /events with saveAsDraft: true -> 201 event (status DRAFT). Only a title is needed.
+export async function saveDraft(payload) {
+  if (useMock()) return mock2.createEvent({ ...payload, saveAsDraft: true });
+  const { data } = await client.post('/events', { ...payload, saveAsDraft: true });
+  return data.event || data;
+}
+
+// POST /events/:id/submit -> event (status PENDING). Full validation and the live venue check run now.
+export async function submitDraft(id) {
+  if (useMock()) return mock2.submitDraft(id);
+  const { data } = await client.post(`/events/${id}/submit`);
+  return data.event || data;
+}
+
+// DELETE /events/:id (a draft only) -> 204
+export async function deleteDraft(id) {
+  if (useMock()) return mock2.deleteDraft(id);
+  await client.delete(`/events/${id}`);
+  return null;
+}
+
+// PATCH /events/:id/details { description, speakerName, speakerDesignation, eventCategories } (approved events only)
+export async function updateEventDetails(id, payload) {
+  if (useMock()) return mock2.updateEventDetails(id, payload);
+  const { data } = await client.patch(`/events/${id}/details`, payload);
   return data.event || data;
 }

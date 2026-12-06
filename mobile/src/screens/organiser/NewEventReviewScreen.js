@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 
 import { getOrganisation } from '../../api/browse';
+import { getEventCategories } from '../../api/discover';
 import { createEvent } from '../../api/events';
 import ConflictBanner from '../../components/ConflictBanner';
 import ErrorBanner from '../../components/ErrorBanner';
@@ -12,6 +13,7 @@ import { useEventForm } from '../../context/EventFormContext';
 import useLoad from '../../hooks/useLoad';
 import { formatDay, formatTime, toUtcIso } from '../../utils/dates';
 import { FIELD_LABELS, ONLINE, buildPayload, mapServerFields } from '../../utils/eventForm';
+import { fonts, palette } from '../../theme/theme';
 
 // Screen 12: Review and submit (SUB-06, APR-01). POST /events.
 // Shows every value, who it goes to, and "Hidden from students until approved".
@@ -26,6 +28,9 @@ export default function NewEventReviewScreen({ navigation }) {
   const organisation = useLoad(() => getOrganisation(form.organisationId), [form.organisationId]);
   const approvers = (organisation.data?.approvers || []).map((a) => a.fullName);
   const goesTo = approvers.length ? approvers.join(', ') : 'the approving authority';
+
+  const categories = useLoad(() => getEventCategories(), []);
+  const categoryNames = (form.eventCategories || []).map((key) => ((categories.data || []).find((c) => c.key === key) || { name: key }).name);
 
   const startIso = toUtcIso(form.date, form.startTime);
   const endIso = toUtcIso(form.date, form.endTime);
@@ -71,6 +76,7 @@ export default function NewEventReviewScreen({ navigation }) {
         <View style={[styles.box, { borderColor: theme.colors.outline }]}>
           <InfoRow label="Organiser" value={form.organisationName} />
           <InfoRow label="Type" value={form.eventType} />
+          <InfoRow label="Category" value={categoryNames.length ? categoryNames.join(', ') : 'No category'} testID="review-categories" />
           <InfoRow label="When" value={`${formatDay(startIso)} · ${formatTime(startIso)} - ${formatTime(endIso)}`} />
           <InfoRow label="Venue" value={form.venueChoice === ONLINE ? 'Online' : form.venueName} />
           <InfoRow label="Capacity" value={form.capacity} />
@@ -102,13 +108,13 @@ export default function NewEventReviewScreen({ navigation }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, paddingBottom: 40 },
-  title: { fontWeight: '700', marginBottom: 10 },
-  box: { borderWidth: 1, borderRadius: 4, padding: 12, marginBottom: 14 },
+  title: { fontFamily: fonts.bold, marginBottom: 10 },
+  box: { borderWidth: 1, borderRadius: 14, padding: 12, marginBottom: 14 },
   goesTo: { alignItems: 'center' },
   center: { textAlign: 'center' },
   small: { fontSize: 12, marginTop: 2 },
   submit: { marginTop: 6 },
   buttonContent: { height: 48 },
-  fieldProblems: { backgroundColor: '#FCE8E6', borderColor: '#B3261E', borderWidth: 1, borderRadius: 6, padding: 12, marginBottom: 12 },
+  fieldProblems: { backgroundColor: '#FCE8E6', borderColor: '#B3261E', borderWidth: 1, borderRadius: 14, padding: 12, marginBottom: 12 },
   fix: { marginTop: 6, fontStyle: 'italic' },
 });

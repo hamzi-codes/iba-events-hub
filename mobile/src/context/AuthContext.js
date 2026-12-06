@@ -3,6 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import * as authApi from '../api/auth';
 import { setUnauthorizedHandler } from '../api/client';
 import { clearToken, getToken, setToken } from '../api/tokenStorage';
+import { clearCache, setCacheScope } from '../utils/offlineCache';
 
 // Holds the logged-in user and token (Master Document 7.5).
 //  - on app start: reads the token from SecureStore and calls /auth/me
@@ -19,6 +20,8 @@ export function AuthProvider({ children }) {
   const [booting, setBooting] = useState(true);
 
   const endSession = useCallback(() => {
+    clearCache(); // the saved lists are removed on log out (S2-24)
+    setCacheScope(null);
     setUser(null);
     setTokenState(null);
   }, []);
@@ -38,6 +41,7 @@ export function AuthProvider({ children }) {
           const me = await authApi.getMe();
           if (active) {
             setTokenState(stored);
+            setCacheScope(me.id);
             setUser(me);
           }
         }
@@ -58,6 +62,7 @@ export function AuthProvider({ children }) {
     const result = await authApi.login({ email, password });
     await setToken(result.token);
     setTokenState(result.token);
+    setCacheScope(result.user.id);
     setUser(result.user);
     return result.user;
   }, []);
@@ -80,11 +85,17 @@ export function AuthProvider({ children }) {
     return me;
   }, []);
 
+  // After a password change the server gives a new token and the old one stops working.
+  const replaceToken = useCallback(async (next) => {
+    await setToken(next);
+    setTokenState(next);
+  }, []);
+
   const hasRole = useCallback((role) => !!user && user.roles.includes(role), [user]);
 
   const value = useMemo(
-    () => ({ user, token, booting, login, logout, refreshUser, hasRole }),
-    [user, token, booting, login, logout, refreshUser, hasRole]
+    () => ({ user, token, booting, login, logout, refreshUser, replaceToken, hasRole }),
+    [user, token, booting, login, logout, refreshUser, replaceToken, hasRole]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

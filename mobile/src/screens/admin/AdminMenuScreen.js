@@ -7,11 +7,14 @@ import RoleGate from '../../components/RoleGate';
 import ScreenHeader from '../../components/ScreenHeader';
 
 // Screen 20: Admin menu (AUT-07). No API call. Only an admin ever sees this tab.
-// Notification wording and Delivery failures are Sprint 2. Configuration is added when built.
+// Sprint 2 adds Delivery failures, Notification wording and Configuration.
 const ITEMS = [
   { route: 'Users', label: 'Users', icon: 'account-multiple-outline' },
   { route: 'Organisations', label: 'Organisations', icon: 'domain' },
   { route: 'Venues', label: 'Venues', icon: 'map-marker-outline' },
+  { route: 'DeliveryFailures', label: 'Delivery failures', icon: 'email-alert-outline' },
+  { route: 'NotificationWording', label: 'Notification wording', icon: 'message-text-outline' },
+  { route: 'Configuration', label: 'Configuration', icon: 'cog-outline' },
 ];
 
 function Content({ navigation }) {

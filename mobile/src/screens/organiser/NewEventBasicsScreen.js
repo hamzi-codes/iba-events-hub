@@ -12,12 +12,13 @@ import { useAuth } from '../../context/AuthContext';
 import { useEventForm } from '../../context/EventFormContext';
 import useFieldErrors from '../../hooks/useFieldErrors';
 import useLoad from '../../hooks/useLoad';
+import useSaveDraft from '../../hooks/useSaveDraft';
 import { validateBasics } from '../../utils/eventForm';
 import { resolveOrganiserOrganisations } from '../../utils/organisations';
 
 // Screen 10: New event, basics (step 1 of 2). SUB-01, SUB-03. GET /settings/event-types.
 // The organisation picker only shows when the organiser is linked to several organisations.
-// "Save as draft" is Sprint 2, so it is not shown.
+// "Save as draft" (S2-17) saves with only a title and the organisation.
 export default function NewEventBasicsScreen({ navigation }) {
   const theme = useTheme();
   const { user } = useAuth();
@@ -62,6 +63,8 @@ export default function NewEventBasicsScreen({ navigation }) {
     clearFor(changes);
   };
 
+  const { saveDraft, savingDraft, draftProblem } = useSaveDraft(navigation, setErrors);
+
   const next = () => {
     const found = validateBasics(form, types);
     setErrors(found);
@@ -82,9 +85,13 @@ export default function NewEventBasicsScreen({ navigation }) {
       ) : (
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <ErrorBanner message={typesError?.message} testID="types-error" />
+          <ErrorBanner message={draftProblem?.message} testID="draft-error" />
           <BasicsFields form={form} change={change} errors={errors} organisations={organisations} eventTypes={types} />
           <Button mode="outlined" onPress={next} style={styles.next} contentStyle={styles.nextContent} testID="basics-next">
             Next
+          </Button>
+          <Button mode="text" onPress={saveDraft} loading={savingDraft} disabled={savingDraft} testID="basics-save-draft">
+            Save as draft
           </Button>
         </ScrollView>
       )}

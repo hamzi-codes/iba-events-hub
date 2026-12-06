@@ -98,7 +98,7 @@ export const events = [
     description: 'An evening of team problem solving on a Kaggle dataset.',
     eventType: 'Session',
     startAt: at(-5, 18), endAt: at(-5, 21),
-    venueId: 'v-b12', capacity: 100,
+    venueId: 'v-b12', capacity: 100, registrationRequired: true, attendanceEnabled: true,
   }),
   e('ev-4', 'dss', 'u-dss', {
     title: 'Python Bootcamp',
@@ -245,8 +245,72 @@ export const canSeeHistory = (user, ev) =>
 
 export const canSeeEvent = (user, ev) => isPublic(ev) || canSeeHistory(user, ev);
 
+// ---- Event categories (Sprint 2, doc 6.14). Not the same as the organisation category. ----
+export const EVENT_CATEGORIES = [
+  { key: 'tech', name: 'Tech' },
+  { key: 'business', name: 'Business' },
+  { key: 'career', name: 'Career' },
+  { key: 'academic', name: 'Academic' },
+  { key: 'sports', name: 'Sports' },
+  { key: 'cultural', name: 'Cultural' },
+  { key: 'social-impact', name: 'Social Impact' },
+  { key: 'health-and-wellbeing', name: 'Health and Wellbeing' },
+];
+// Which sample events carry which category keys (the rest have none).
+const EVENT_CATEGORY_KEYS = {
+  'ev-1': ['tech', 'career'],
+  'ev-2': ['tech'],
+  'ev-3': ['tech'],
+  'ev-8': ['business', 'career'],
+  'ev-9': ['career'],
+  'ev-10': ['academic'],
+  'ev-11': ['career', 'business'],
+  'ev-13': ['cultural'],
+  'ev-14': ['business', 'social-impact', 'health-and-wellbeing'],
+};
+export const setEventCategoryKeys = (eventId, keys) => {
+  EVENT_CATEGORY_KEYS[eventId] = keys || [];
+};
+export const categoriesForEvent = (eventId) =>
+  EVENT_CATEGORIES.filter((c) => (EVENT_CATEGORY_KEYS[eventId] || []).includes(c.key));
+
+// ---- Follows and notifications (Sprint 2) ----
+// follows: 'userId|organisationId' strings
+export const follows = new Set(['u-stu1|org-dss']);
+export const isFollowing = (userId, organisationId) => follows.has(`${userId}|${organisationId}`);
+
+// { id, userId, type, title, body, eventId, readAt, createdAt }
+export const notifications = [
+  { id: 'n-1', userId: 'u-stu1', type: 'REGISTRATION_CONFIRMED', title: 'You are registered: AI in Industry: Panel Talk', body: 'You are registered for AI in Industry: Panel Talk. See you there!', eventId: 'ev-1', readAt: null, createdAt: at(-1, 12) },
+  { id: 'n-2', userId: 'u-stu1', type: 'NEW_EVENT', title: 'New event: Intro to Machine Learning Workshop', body: 'Data Science Society has a new event: Intro to Machine Learning Workshop.', eventId: 'ev-2', readAt: at(-2, 9), createdAt: at(-3, 10) },
+  { id: 'n-3', userId: 'u-dss', type: 'DECISION_APPROVED', title: 'Your event was approved: AI in Industry: Panel Talk', body: 'OSS Approver approved AI in Industry: Panel Talk.', eventId: 'ev-1', readAt: null, createdAt: at(-4, 15) },
+];
+
+// ---- Favourites and reminders (Sprint 2) ----
+export const favourites = new Set(['u-stu1|ev-2']); // 'userId|eventId'
+export const reminders = []; // { userId, eventId, offsetMinutes }
+
+// ---- Registrations (Sprint 2, doc 6.2) ----
+// { eventId, userId, status: 'ACTIVE' | 'CANCELLED', registeredAt, cancelledAt }
+export const registrations = [
+  { eventId: 'ev-1', userId: 'u-stu1', status: 'ACTIVE', registeredAt: at(-1, 12), cancelledAt: null },
+  { eventId: 'ev-1', userId: 'u-stu2', status: 'ACTIVE', registeredAt: at(-1, 13), cancelledAt: null },
+  { eventId: 'ev-3', userId: 'u-stu1', status: 'ACTIVE', registeredAt: at(-9, 10), cancelledAt: null },
+  { eventId: 'ev-3', userId: 'u-stu2', status: 'ACTIVE', registeredAt: at(-9, 11), cancelledAt: null },
+  { eventId: 'ev-2', userId: 'u-stu1', status: 'CANCELLED', registeredAt: at(-2, 9), cancelledAt: at(-1, 9) },
+];
+export const registeredCountFor = (eventId) =>
+  registrations.filter((r) => r.eventId === eventId && r.status === 'ACTIVE').length;
+export const findRegistration = (eventId, userId) =>
+  registrations.find((r) => r.eventId === eventId && r.userId === userId) || null;
+// Empty (null) when registration is not required.
+export const seatsLeftFor = (ev) =>
+  ev.registrationRequired && ev.capacity != null ? Math.max(0, ev.capacity - registeredCountFor(ev.id)) : null;
+
 // Turn a stored event into the Event object from Section 6.1.
-export function toEventObject(ev, { withHistory = false } = {}) {
+// Pass userId to get that user's myRegistration.
+export function toEventObject(ev, { withHistory = false, userId = null } = {}) {
+  const mine = userId ? findRegistration(ev.id, userId) : null;
   const organisation = findOrg(ev.organisationId);
   const place = ev.venueId ? findVenue(ev.venueId) : null;
   const result = {
@@ -263,7 +327,12 @@ export function toEventObject(ev, { withHistory = false } = {}) {
     venue: place ? { id: place.id, name: place.name, capacity: place.capacity } : null,
     capacity: ev.capacity,
     registrationRequired: ev.registrationRequired,
+    registeredCount: registeredCountFor(ev.id),
+    seatsLeft: seatsLeftFor(ev),
+    myRegistration: mine ? { status: mine.status, registeredAt: mine.registeredAt } : null,
+    isFavourite: userId ? favourites.has(`${userId}|${ev.id}`) : false,
     attendanceEnabled: ev.attendanceEnabled,
+    eventCategories: categoriesForEvent(ev.id),
     speakerName: ev.speakerName,
     speakerDesignation: ev.speakerDesignation,
     presenterName: ev.presenterName,

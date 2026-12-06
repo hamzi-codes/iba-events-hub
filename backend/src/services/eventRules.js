@@ -1,12 +1,28 @@
 const mongoose = require('mongoose');
 const Setting = require('../models/Setting');
 const Venue = require('../models/Venue');
+const { loadActiveCategories, validateEventCategories } = require('./eventCategories');
 
 const TZ = 'Asia/Karachi'; // UTC+5, SRS NFR-LOC-01
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const SPEAKER_TYPES = ['Guest Speaker Session', 'Faculty Talk', 'Faculty Research Presentation', 'Book Launch'];
 const THESIS_TYPES = ['Thesis Defence', 'PhD Presentation'];
+// These types switch on extra required fields, so an admin cannot rename or remove them (C-06, D37).
+// The app keeps its own copy in mobile/src/utils/eventForm.js. Both are listed in the README.
+const LOCKED_EVENT_TYPES = [...SPEAKER_TYPES, ...THESIS_TYPES];
+
+// Compares the stored type lists with the lists an admin sends. Returns an error
+// message when a locked type that exists today would be renamed or removed, else null.
+function lockedTypeError(currentTypes, newTypes) {
+  for (const category of Object.keys(newTypes || {})) {
+    const before = (currentTypes && currentTypes[category]) || [];
+    const after = newTypes[category] || [];
+    const gone = LOCKED_EVENT_TYPES.some((t) => before.includes(t) && !after.includes(t));
+    if (gone) return 'This type has extra fields and cannot be removed or renamed.';
+  }
+  return null;
+}
 
 // "2026-11-24" for the Pakistan calendar day of a date
 function pktDay(date) {
@@ -36,7 +52,7 @@ const text = (v) => (typeof v === 'string' ? v.trim() : '');
 
 // Checks the event form (Section 5.9). Returns the clean data to save and a
 // field-by-field map of messages. Empty `fields` means the form is valid.
-async function validateEventInput(body, organisation) {
+async function validateEventInput(body, organisation, { draft = false } = {}) {
   const fields = {};
   const data = {};
 
@@ -81,6 +97,14 @@ async function validateEventInput(body, organisation) {
     extras[key] = value;
   }
   Object.assign(data, extras);
+
+  // Event categories (topics), optional, 0 to 3 keys. When the field is left out,
+  // data has no eventCategories and an edit keeps what is stored.
+  if (body.eventCategories !== undefined) {
+    const result = validateEventCategories(body.eventCategories, await loadActiveCategories());
+    if (result.error) fields.eventCategories = result.error;
+    else data.eventCategories = result.keys;
+  }
 
   // Dates: end after start, start in the future, same day in Pakistan time
   const startAt = parseDate(body.startAt);
@@ -132,7 +156,36 @@ async function validateEventInput(body, organisation) {
   else if (typeof body.attendanceEnabled !== 'boolean') fields.attendanceEnabled = 'Choose yes or no.';
   else data.attendanceEnabled = body.attendanceEnabled;
 
+  // A draft (D25) is saved with whatever is valid. Only the title is required, and the
+  // categories are checked for valid keys and the limit of 3. Any other field that
+  // would have failed is simply left empty instead of being refused.
+  if (draft) {
+    const keep = ['title', 'eventCategories'];
+    const blank = {
+      description: '', eventType: '', speakerName: '', speakerDesignation: '', presenterName: '',
+      thesisTitle: '', supervisorName: '', startAt: null, endAt: null, venueId: null,
+    };
+    for (const key of Object.keys(fields)) {
+      if (keep.includes(key)) continue;
+      delete fields[key];
+      if (key in blank) data[key] = blank[key];
+      else delete data[key];
+    }
+    // Empty means empty: a draft edit replaces the whole form.
+    if (data.capacity === undefined || (!data.venueId && !data.isOnline)) data.capacity = null;
+    if (data.registrationRequired === undefined) data.registrationRequired = false;
+  }
+
   return { fields, data, venue };
 }
 
-module.exports = { validateEventInput, pktDay, formatDate, formatTime };
+module.exports = {
+  validateEventInput,
+  pktDay,
+  formatDate,
+  formatTime,
+  SPEAKER_TYPES,
+  THESIS_TYPES,
+  LOCKED_EVENT_TYPES,
+  lockedTypeError,
+};

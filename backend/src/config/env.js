@@ -20,6 +20,10 @@ module.exports = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   emailMode: process.env.EMAIL_MODE || 'console',
   requireEmailVerification: toBool(process.env.REQUIRE_EMAIL_VERIFICATION, true),
+  // EMAIL_MODE=relay: the API posts to a Google Apps Script web app (doc 6.5).
+  // Never commit these values.
+  emailRelayUrl: process.env.EMAIL_RELAY_URL,
+  emailRelaySecret: process.env.EMAIL_RELAY_SECRET,
   smtp: {
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT) || 587,
@@ -27,6 +31,8 @@ module.exports = {
     pass: process.env.SMTP_PASS,
     from: process.env.EMAIL_FROM,
   },
+  // Secret for the scheduled call POST /jobs/pending-reminders (header x-jobs-secret). Empty means the call is always refused.
+  jobsSecret: process.env.JOBS_SECRET,
   seedAdminEmail: process.env.SEED_ADMIN_EMAIL,
   seedPassword: process.env.SEED_PASSWORD,
 };

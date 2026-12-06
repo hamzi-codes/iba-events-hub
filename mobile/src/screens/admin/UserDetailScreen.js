@@ -10,6 +10,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import SwitchRow from '../../components/SwitchRow';
 import { useAuth } from '../../context/AuthContext';
 import useLoad from '../../hooks/useLoad';
+import { fonts, palette } from '../../theme/theme';
 
 // Screen 22: User detail (AUT-08, 09, ADM-02).
 // GET /admin/users/:id, then PUT /admin/users/:id/access (roles and links together) and
@@ -162,16 +163,16 @@ export default function UserDetailScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, paddingBottom: 40 },
-  name: { fontWeight: '700' },
+  name: { fontFamily: fonts.bold },
   email: { fontSize: 13, marginBottom: 14 },
-  heading: { fontWeight: '700', marginTop: 12, marginBottom: 6 },
+  heading: { fontFamily: fonts.bold, marginTop: 12, marginBottom: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 },
   chip: { marginRight: 6, marginBottom: 6 },
   none: { fontSize: 13, marginBottom: 6 },
-  addBox: { borderWidth: 1, borderRadius: 4, padding: 12, marginBottom: 8 },
+  addBox: { borderWidth: 1, borderRadius: 14, padding: 12, marginBottom: 8 },
   activeBox: { marginTop: 8 },
   save: { marginTop: 10 },
   saveContent: { height: 46 },
-  note: { borderWidth: 1, borderRadius: 4, padding: 10, marginTop: 14 },
+  note: { borderWidth: 1, borderRadius: 14, padding: 10, marginTop: 14 },
   noteText: { fontSize: 12, textAlign: 'center' },
 });

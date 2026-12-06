@@ -2,13 +2,14 @@ import { ApiError } from '../ApiError';
 import { extraFieldsFor } from '../../utils/eventForm';
 import { formatDate, formatTime, isSamePakistanDay } from '../../utils/dates';
 import { getCurrentUser } from './mockAuth';
-import { EVENT_TYPES, VENUES, canSeeHistory, events, findOrg, findVenue, toEventObject } from './mockData';
+import { EVENT_CATEGORIES, EVENT_TYPES, categoriesForEvent, VENUES, canSeeHistory, events, findOrg, findVenue, setEventCategoryKeys, toEventObject } from './mockData';
 import { delay } from './mockUtils';
 
 // Mock versions of the organiser endpoints (Master Document 6.4) and the form lists (6.3).
 // They copy the server rules from Sections 5.7, 5.9 and 5.10, so the app can be built and
 // tested before the API exists.
 
+const categoryKeys = (id) => categoriesForEvent(id).map((c) => c.key);
 const BLOCKING = ['PENDING', 'CHANGES_REQUESTED', 'APPROVED']; // statuses that hold a venue slot (D1)
 
 const forbidden = (message) => new ApiError({ status: 403, code: 'FORBIDDEN', message });
@@ -79,6 +80,12 @@ function validate(payload, organisation) {
     fields.capacity = `This venue holds at most ${venue.capacity} people. Enter ${venue.capacity} or fewer.`;
   }
 
+  const keys = payload.eventCategories || [];
+  if (keys.length > 3) fields.eventCategories = 'Choose at most 3 categories.';
+  else if (keys.some((k) => !EVENT_CATEGORIES.some((c) => c.key === k)) || new Set(keys).size !== keys.length) {
+    fields.eventCategories = 'One of the categories is not available. Choose again.';
+  }
+
   const extra = extraFieldsFor(payload.eventType);
   const need = (key, message) => {
     if (!String(payload[key] || '').trim()) fields[key] = message;
@@ -111,6 +118,7 @@ function applyFields(ev, payload) {
   ev.capacity = payload.capacity;
   ev.registrationRequired = !!payload.registrationRequired;
   ev.attendanceEnabled = !!payload.attendanceEnabled;
+  setEventCategoryKeys(ev.id, payload.eventCategories || []);
   const extra = extraFieldsFor(payload.eventType);
   ev.speakerName = extra === 'speaker' ? payload.speakerName.trim() : '';
   ev.speakerDesignation = extra === 'speaker' ? payload.speakerDesignation.trim() : '';
@@ -145,7 +153,7 @@ export async function getEventTypes(category) {
 }
 
 // GET /events/conflict-check
-export async function getConflict({ venueId, startAt, endAt, excludeEventId }) {
+export async function getConflict({ venueId, startAt, endAt, excludeEventId, capacity }) {
   await delay(300);
   await requireOrganiser();
   if (!venueId || Number.isNaN(Date.parse(startAt)) || Number.isNaN(Date.parse(endAt))) {
@@ -164,7 +172,35 @@ export async function getConflict({ venueId, startAt, endAt, excludeEventId }) {
       endAt: clash.endAt,
       status: clash.status,
     },
+    alternatives: alternativesFor({ venueId, startAt, endAt, excludeEventId, clash, capacity }),
   };
+}
+
+// The same three kinds the server offers (SB2-35): later at the same venue, the same time at
+// another venue, earlier at the same venue. Same Pakistan day, in the future, at most 3.
+function alternativesFor({ venueId, startAt, endAt, excludeEventId, clash, capacity }) {
+  const STEP = 30 * 60 * 1000;
+  const length = Date.parse(endAt) - Date.parse(startAt);
+  const here = findVenue(venueId);
+  const make = (type, venue, s) => ({ type, venueId: venue.id, venueName: venue.name, startAt: new Date(s).toISOString(), endAt: new Date(s + length).toISOString() });
+  const free = (id, s) => s > Date.now() && isSamePakistanDay(new Date(s).toISOString(), new Date(s + length).toISOString()) && !findClash({ venueId: id, startAt: new Date(s).toISOString(), endAt: new Date(s + length).toISOString(), excludeId: excludeEventId });
+  const walk = (first, dir) => {
+    for (let i = 0; i < 12; i += 1) {
+      const s = first + dir * i * STEP;
+      if (s <= Date.now() || !isSamePakistanDay(new Date(s).toISOString(), new Date(s + length).toISOString())) return null;
+      if (free(venueId, s)) return s;
+    }
+    return null;
+  };
+  const out = [];
+  const later = walk(Date.parse(clash.endAt), 1);
+  if (later !== null) out.push(make('LATER_SAME_VENUE', here, later));
+  VENUES.filter((v) => v.isActive && v.id !== venueId && (!capacity || v.capacity >= capacity)).forEach((v) => {
+    if (out.length < 2 && free(v.id, Date.parse(startAt))) out.push(make('OTHER_VENUE', v, Date.parse(startAt)));
+  });
+  const earlier = walk(Date.parse(clash.startAt) - length, -1);
+  if (earlier !== null && out.length < 3) out.push(make('EARLIER_SAME_VENUE', here, earlier));
+  return out.slice(0, 3);
 }
 
 // POST /events
@@ -174,6 +210,7 @@ export async function createEvent(payload) {
   const organisation = findOrg(payload.organisationId);
   if (!organisation) throw validationError({ organisationId: 'Choose the organisation this event is for.' });
   if (!isOrganiserOf(user, organisation.id)) throw forbidden('You can only create events for your own organisation.');
+  if (payload.saveAsDraft) return createDraft(user, organisation, payload);
   const fields = validate(payload, organisation);
   if (Object.keys(fields).length) throw validationError(fields);
   if (!payload.isOnline) {
@@ -194,6 +231,108 @@ export async function createEvent(payload) {
   applyFields(ev, payload);
   addHistory(ev, user, null, 'PENDING');
   events.push(ev);
+  return toEventObject(ev, { withHistory: true });
+}
+
+const keyProblem = (keys = []) =>
+  keys.length > 3 ? 'Choose at most 3 categories.' : keys.some((k) => !EVENT_CATEGORIES.some((c) => c.key === k)) ? 'One of the categories is not available. Choose again.' : null;
+
+// A draft only needs a title; it holds no venue slot and nobody else sees it.
+function applyDraft(ev, payload) {
+  const title = String(payload.title || '').trim();
+  const fields = {};
+  if (!title) fields.title = 'Enter a title to save a draft.';
+  else if (title.length > 100) fields.title = 'The title can have at most 100 characters.';
+  const bad = keyProblem(payload.eventCategories);
+  if (bad) fields.eventCategories = bad;
+  if (Object.keys(fields).length) throw validationError(fields);
+  const text = (key) => String(payload[key] || '').trim();
+  ev.title = title;
+  ev.description = text('description');
+  ev.eventType = payload.eventType || '';
+  ev.startAt = payload.startAt || null;
+  ev.endAt = payload.endAt || null;
+  ev.isOnline = !!payload.isOnline;
+  ev.venueId = payload.isOnline ? null : payload.venueId || null;
+  ev.capacity = Number.isInteger(payload.capacity) ? payload.capacity : null;
+  ev.registrationRequired = !!payload.registrationRequired;
+  ev.attendanceEnabled = !!payload.attendanceEnabled;
+  ev.speakerName = text('speakerName');
+  ev.speakerDesignation = text('speakerDesignation');
+  ev.presenterName = text('presenterName');
+  ev.thesisTitle = text('thesisTitle');
+  ev.supervisorName = text('supervisorName');
+  setEventCategoryKeys(ev.id, payload.eventCategories || []);
+}
+
+function createDraft(user, organisation, payload) {
+  const ev = {
+    id: `ev-new-${events.length + 1}`,
+    organisationId: organisation.id,
+    createdBy: user.id,
+    createdAt: new Date().toISOString(),
+    status: 'DRAFT',
+    cancelledAfterApproval: false,
+    cancellationReason: null,
+    history: [],
+  };
+  applyDraft(ev, payload);
+  events.push(ev);
+  return toEventObject(ev, { withHistory: true });
+}
+
+// POST /events/:id/submit
+export async function submitDraft(id) {
+  await delay(500);
+  const user = await requireOrganiser();
+  const ev = ownEvent(user, id);
+  if (ev.status !== 'DRAFT') throw invalidStatus('Only a draft can be submitted this way.');
+  const organisation = findOrg(ev.organisationId);
+  const fields = validate(
+    { ...ev, venueId: ev.venueId, eventCategories: categoryKeys(ev.id) },
+    organisation
+  );
+  if (Object.keys(fields).length) throw validationError(fields);
+  const clash = findClash({ venueId: ev.venueId, startAt: ev.startAt, endAt: ev.endAt, excludeId: ev.id });
+  if (clash) throw conflictError(clash);
+  ev.status = 'PENDING';
+  addHistory(ev, user, null, 'PENDING');
+  return toEventObject(ev, { withHistory: true });
+}
+
+// DELETE /events/:id
+export async function deleteDraft(id) {
+  await delay(300);
+  const user = await requireOrganiser();
+  const ev = ownEvent(user, id);
+  if (ev.status !== 'DRAFT') throw invalidStatus('Only a draft can be deleted.');
+  events.splice(events.indexOf(ev), 1);
+  return null;
+}
+
+// PATCH /events/:id/details (approved events only: description, speaker and categories)
+export async function updateEventDetails(id, payload) {
+  await delay(400);
+  const user = await requireOrganiser();
+  const ev = ownEvent(user, id);
+  if (ev.status !== 'APPROVED') throw invalidStatus('Only approved events can be changed this way.');
+  const fields = {};
+  const description = String(payload.description ?? ev.description).trim();
+  if (!description) fields.description = 'Enter a description of the event.';
+  else if (description.length > 2000) fields.description = 'The description can have at most 2000 characters.';
+  const bad = keyProblem(payload.eventCategories);
+  if (bad) fields.eventCategories = bad;
+  if (extraFieldsFor(ev.eventType) === 'speaker') {
+    if (payload.speakerName !== undefined && !String(payload.speakerName).trim()) fields.speakerName = 'Enter the speaker name.';
+    if (payload.speakerDesignation !== undefined && !String(payload.speakerDesignation).trim()) fields.speakerDesignation = 'Enter the speaker designation.';
+  }
+  if (Object.keys(fields).length) throw validationError(fields);
+  ev.description = description;
+  if (extraFieldsFor(ev.eventType) === 'speaker') {
+    if (payload.speakerName !== undefined) ev.speakerName = payload.speakerName.trim();
+    if (payload.speakerDesignation !== undefined) ev.speakerDesignation = payload.speakerDesignation.trim();
+  }
+  if (payload.eventCategories) setEventCategoryKeys(ev.id, payload.eventCategories);
   return toEventObject(ev, { withHistory: true });
 }
 
@@ -221,8 +360,12 @@ export async function updateEvent(id, payload) {
   await delay(500);
   const user = await requireOrganiser();
   const ev = ownEvent(user, id);
-  if (ev.status !== 'CHANGES_REQUESTED') {
-    throw invalidStatus('This event cannot be edited now. Only events with requested changes can be edited.');
+  if (ev.status === 'DRAFT') {
+    // Like the server: a draft is always saved leniently, and the full check runs on submit.
+    applyDraft(ev, payload);
+    return toEventObject(ev, { withHistory: true });
+  } else if (ev.status !== 'CHANGES_REQUESTED') {
+    throw invalidStatus('This event cannot be edited now. Only drafts and events with requested changes can be edited.');
   }
   const organisation = findOrg(ev.organisationId);
   const fields = validate(payload, organisation);
