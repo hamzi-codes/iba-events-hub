@@ -1,7 +1,7 @@
 // Expo config. The API address is NOT here: it comes from EXPO_PUBLIC_API_URL (see src/config.js).
 
 // Filled in from the Expo project (npx eas-cli init). Needed for the Android build and for over-the-air updates.
-const EAS_PROJECT_ID = '';
+const EAS_PROJECT_ID = 'fe6dfa94-ca61-46ef-8c6e-3dbb59bbe28f';
 
 module.exports = {
   expo: {
