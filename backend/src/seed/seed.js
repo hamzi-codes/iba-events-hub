@@ -7,11 +7,13 @@ const {
 } = require('../models');
 const { certificateNo } = require('../services/certificate');
 const { SEED_CATEGORIES } = require('../services/eventCategories');
+const { testerAccounts, seedTesters } = require('./testers');
 
 const args = process.argv.slice(2);
 const RESET = args.includes('--reset');
 const DEMO_DATA = args.includes('--demo-data');
 const SAMPLE_EVENTS = args.includes('--sample-events') || DEMO_DATA;
+const TESTERS = args.includes('--testers'); // four logins per team member, each with an organisation and events of their own
 
 // ---------- Section 5.9 and 8 data ----------
 
@@ -81,6 +83,8 @@ const ACCOUNTS = [
     links: [org('SBS', 'organiser'), org('SBS', 'approver')],
   },
 ];
+
+if (TESTERS) ACCOUNTS.push(...testerAccounts());
 
 // ---------- helpers ----------
 
@@ -666,7 +670,7 @@ async function main() {
   }
 
   await mongoose.connect(env.mongoUri);
-  console.log('MongoDB connected');
+  console.log(`MongoDB connected. Database: ${mongoose.connection.name}`);
 
   if (RESET) await reset();
 
@@ -682,6 +686,12 @@ async function main() {
     await seedSampleEvents(orgs, venues, users);
     await seedRegistrationDemos(orgs, venues, users);
     if (DEMO_DATA) await seedDemoData(orgs, venues, users);
+  }
+
+  if (TESTERS) {
+    const venueDocs = await Venue.find();
+    const venues = Object.fromEntries(venueDocs.map((v) => [v.name, v]));
+    await seedTesters({ orgs, venues, pkt });
   }
 
   console.log('--- Totals in the database ---');
