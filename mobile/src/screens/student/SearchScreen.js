@@ -9,6 +9,7 @@ import ErrorBanner from '../../components/ErrorBanner';
 import EventCard from '../../components/EventCard';
 import SwitchRow from '../../components/SwitchRow';
 import useLoad from '../../hooks/useLoad';
+import { fonts } from '../../theme/theme';
 
 // S2-03: Search and filter (FR-BRW-10, CAT-04). GET /events/search.
 // A search box (at least 2 characters, or empty when a category is chosen), "Organised by"
@@ -136,9 +137,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: 16, paddingBottom: 32 },
   input: { marginBottom: 8 },
-  label: { fontWeight: '700', marginTop: 8, marginBottom: 6 },
+  label: { fontFamily: fonts.bold, marginTop: 8, marginBottom: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap' },
   chip: { marginRight: 6, marginBottom: 6 },
   buttons: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 8 },
-  count: { fontWeight: '700', marginVertical: 8 },
+  count: { fontFamily: fonts.bold, marginVertical: 8 },
 });

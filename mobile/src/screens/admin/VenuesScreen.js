@@ -11,6 +11,7 @@ import LoadingView from '../../components/LoadingView';
 import ScreenHeader from '../../components/ScreenHeader';
 import useFieldErrors from '../../hooks/useFieldErrors';
 import useLoad from '../../hooks/useLoad';
+import { fonts } from '../../theme/theme';
 
 // Screen 25: Venues (ADM-05). GET, POST, PUT, PATCH /admin/venues.
 // The list on top, the add form below. Tap a venue to edit it in the same form.
@@ -167,12 +168,12 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 40 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1 },
   text: { flex: 1 },
-  name: { fontSize: 16, fontWeight: '700' },
+  name: { fontSize: 16, fontFamily: fonts.bold },
   small: { fontSize: 12, marginTop: 2 },
   pill: { borderWidth: 1, paddingHorizontal: 12, paddingVertical: 3, borderRadius: 2 },
   pillInactive: { borderStyle: 'dashed' },
   pillText: { fontSize: 12 },
-  heading: { fontWeight: '700', fontSize: 16, marginTop: 22, marginBottom: 8 },
+  heading: { fontFamily: fonts.bold, fontSize: 16, marginTop: 22, marginBottom: 8 },
   button: { marginTop: 6 },
   buttonContent: { height: 46 },
 });

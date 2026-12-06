@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
+import { fonts } from '../theme/theme';
 
 // Underlined tabs as on the Organisation page (Upcoming, Past). options: [{ key, label }].
 export default function SegmentTabs({ options, value, onChange, testIDPrefix = 'tab' }) {
@@ -18,7 +19,7 @@ export default function SegmentTabs({ options, value, onChange, testIDPrefix = '
             style={[styles.tab, selected && { borderBottomColor: theme.colors.primary }]}
             testID={`${testIDPrefix}-${o.key}`}
           >
-            <Text style={[styles.text, selected && { fontWeight: '700', color: theme.colors.primary }]}>{o.label}</Text>
+            <Text style={[styles.text, selected && { fontFamily: fonts.bold, color: theme.colors.primary }]}>{o.label}</Text>
           </Pressable>
         );
       })}

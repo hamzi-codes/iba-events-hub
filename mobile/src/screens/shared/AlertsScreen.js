@@ -11,6 +11,7 @@ import { useAlerts } from '../../context/AlertsContext';
 import { useAuth } from '../../context/AuthContext';
 import useLoad from '../../hooks/useLoad';
 import { formatDateTime } from '../../utils/dates';
+import { fonts } from '../../theme/theme';
 
 // S2-09: Alerts (FR-NOT-07), for every role. GET /notifications, POST /notifications/:id/read
 // and /notifications/read-all. Newest first, bold with a dot when unread. Tapping a row
@@ -127,6 +128,6 @@ const styles = StyleSheet.create({
   dot: { width: 10, height: 10, borderRadius: 5, marginTop: 5, marginRight: 10 },
   text: { flex: 1 },
   title: { fontSize: 15, marginBottom: 2 },
-  unread: { fontWeight: '700' },
+  unread: { fontFamily: fonts.bold },
   time: { fontSize: 12, marginTop: 4, color: '#6B7280' },
 });

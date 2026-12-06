@@ -17,6 +17,7 @@ import CategoryChips from './CategoryChips';
 import EmptyState from './EmptyState';
 import ErrorBanner from './ErrorBanner';
 import LoadingView from './LoadingView';
+import { fonts } from '../theme/theme';
 
 // S2-02: Calendar view (FR-CAL-01, CAT-04). GET /calendar?month=YYYY-MM&category=&eventCategory=
 // A month grid with a mark on days that have events, previous and next month, "Organised by"
@@ -150,16 +151,16 @@ export default function CalendarView({ onOpenEvent }) {
 
 const styles = StyleSheet.create({
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  month: { fontSize: 18, fontWeight: '700' },
-  label: { fontWeight: '700', marginTop: 6, marginBottom: 6 },
+  month: { fontSize: 18, fontFamily: fonts.bold },
+  label: { fontFamily: fonts.bold, marginTop: 6, marginBottom: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap' },
   chip: { marginRight: 6, marginBottom: 6 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 8 },
-  weekday: { width: `${100 / 7}%`, textAlign: 'center', fontWeight: '700', paddingBottom: 4 },
+  weekday: { width: `${100 / 7}%`, textAlign: 'center', fontFamily: fonts.bold, paddingBottom: 4 },
   cell: { width: `${100 / 7}%`, height: 46, alignItems: 'center', justifyContent: 'center' },
   mark: { width: 6, height: 6, borderRadius: 3, marginTop: 3 },
   dayList: { marginTop: 12 },
   noDay: { marginBottom: 8 },
   event: { borderWidth: 1, borderRadius: 4, padding: 12, marginBottom: 8 },
-  eventTitle: { fontWeight: '700', fontSize: 15 },
+  eventTitle: { fontFamily: fonts.bold, fontSize: 15 },
 });

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 
 import { formatDateTime } from '../utils/dates';
+import { fonts } from '../theme/theme';
 
 // Who did what and when (FR-APR-08). Newest first, like the wireframe:
 //   Changes requested
@@ -59,7 +60,7 @@ const styles = StyleSheet.create({
   dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, marginTop: 2 },
   line: { width: 2, flex: 1, marginVertical: 2 },
   body: { flex: 1, paddingLeft: 10, paddingBottom: 18 },
-  title: { fontSize: 16, fontWeight: '700' },
+  title: { fontSize: 16, fontFamily: fonts.bold },
   meta: { fontSize: 12, marginTop: 2 },
   comment: { fontSize: 13, fontStyle: 'italic', marginTop: 4 },
 });

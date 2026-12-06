@@ -11,6 +11,7 @@ import RoleGate from '../../components/RoleGate';
 import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
 import { formatDateTime } from '../../utils/dates';
+import { fonts } from '../../theme/theme';
 
 // Screen 16: Pending queue (APR-02). GET /approvals/pending.
 // "Pending (n)", oldest first, event name and organisation. The search bar and the conflict
@@ -73,7 +74,7 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 40 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1 },
   text: { flex: 1, marginLeft: 12 },
-  title: { fontSize: 16, fontWeight: '700' },
+  title: { fontSize: 16, fontFamily: fonts.bold },
   small: { fontSize: 12, marginTop: 1 },
   link: { marginTop: 12, alignSelf: 'center' },
 });

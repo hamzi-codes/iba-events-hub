@@ -10,6 +10,7 @@ import RoleGate from '../../components/RoleGate';
 import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
 import { NOTIFICATION_LABELS, PLACEHOLDER_NAMES, renderTemplate } from '../../utils/notificationTypes';
+import { fonts } from '../../theme/theme';
 
 // S2-22: Notification wording (ADM-08, Could). GET and PUT /admin/notification-templates.
 // Choose the message, edit the subject and text, tap a placeholder to add it at the end,
@@ -117,11 +118,11 @@ export default function NotificationWordingScreen(props) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, paddingBottom: 40 },
-  label: { fontWeight: '600', marginTop: 8, marginBottom: 6 },
+  label: { fontFamily: fonts.semibold, marginTop: 8, marginBottom: 6 },
   keys: { marginBottom: 8 },
   row: { flexDirection: 'row', flexWrap: 'wrap' },
   chip: { marginRight: 6, marginBottom: 6 },
   preview: { borderWidth: 1, borderRadius: 6, padding: 12, marginBottom: 12 },
-  previewSubject: { fontWeight: '700', marginBottom: 4 },
+  previewSubject: { fontFamily: fonts.bold, marginBottom: 4 },
   save: { marginTop: 8 },
 });

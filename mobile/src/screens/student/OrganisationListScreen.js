@@ -10,6 +10,7 @@ import LoadingView from '../../components/LoadingView';
 import LogoTile from '../../components/LogoTile';
 import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
+import { fonts } from '../../theme/theme';
 
 // Screen 6: Organisation list (BRW-02). GET /organisations?category=
 // Active organisations A to Z with a letter heading. A star shows the ones you follow (Sprint 2).
@@ -81,6 +82,6 @@ const styles = StyleSheet.create({
   letter: { fontSize: 18, marginTop: 8, marginBottom: 6 },
   row: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 4, padding: 10, marginBottom: 10 },
   rowText: { flex: 1, marginLeft: 12 },
-  name: { fontSize: 16, fontWeight: '700' },
+  name: { fontSize: 16, fontFamily: fonts.bold },
   sub: { marginTop: 2, fontSize: 13 },
 });

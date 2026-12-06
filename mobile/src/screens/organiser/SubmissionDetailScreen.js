@@ -14,6 +14,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useEventForm } from '../../context/EventFormContext';
 import useLoad from '../../hooks/useLoad';
 import { formatDay, formatTime } from '../../utils/dates';
+import { fonts } from '../../theme/theme';
 
 // Screen 13: Submission detail (SUB-07, 08, 10, APR-08). GET /events/:id.
 // Status, the details, the history timeline (who, role, when, comment), then
@@ -232,8 +233,8 @@ export default function SubmissionDetailScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, paddingBottom: 40 },
-  title: { fontWeight: '700', marginVertical: 10 },
-  heading: { fontWeight: '700', marginTop: 18, marginBottom: 10, fontSize: 16 },
+  title: { fontFamily: fonts.bold, marginVertical: 10 },
+  heading: { fontFamily: fonts.bold, marginTop: 18, marginBottom: 10, fontSize: 16 },
   button: { marginTop: 10 },
   buttonContent: { height: 46 },
 });

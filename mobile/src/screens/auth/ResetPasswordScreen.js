@@ -7,6 +7,7 @@ import AuthLayout from '../../components/AuthLayout';
 import ErrorBanner from '../../components/ErrorBanner';
 import FormField from '../../components/FormField';
 import { isValidPassword, validateCode } from '../../utils/validators';
+import { fonts } from '../../theme/theme';
 
 // S2-13 (2 of 2): New password (AUT-05). POST /auth/reset-password.
 // Same password rule as sign up. INVALID_CODE and CODE_EXPIRED show next to the code box.
@@ -115,7 +116,7 @@ export default function ResetPasswordScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  title: { textAlign: 'center', fontWeight: '700', marginBottom: 12 },
+  title: { textAlign: 'center', fontFamily: fonts.bold, marginBottom: 12 },
   text: { marginBottom: 12 },
   button: { marginTop: 8 },
 });

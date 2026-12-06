@@ -13,6 +13,7 @@ import useFieldErrors from '../../hooks/useFieldErrors';
 import useLoad from '../../hooks/useLoad';
 import { formatDay, formatTime } from '../../utils/dates';
 import { extraFieldsFor } from '../../utils/eventForm';
+import { fonts } from '../../theme/theme';
 
 // S2-18: Edit details of an approved event (SUB-09, CAT-02). PATCH /events/:id/details.
 // Only the description, the speaker and the categories can change. Date, venue and capacity
@@ -142,7 +143,7 @@ export default function EditDetailsScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, paddingBottom: 40 },
-  title: { fontWeight: '700', marginBottom: 10 },
+  title: { fontFamily: fonts.bold, marginBottom: 10 },
   locked: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4 },
   lockedLabel: { width: 84, marginLeft: 6 },
   note: { fontSize: 12, marginTop: 4, marginBottom: 16 },

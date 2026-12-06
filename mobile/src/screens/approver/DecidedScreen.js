@@ -12,6 +12,7 @@ import RoleGate from '../../components/RoleGate';
 import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
 import { formatDate, toDateString } from '../../utils/dates';
+import { fonts } from '../../theme/theme';
 
 // Screen 19: Decided events (APR-10). GET /approvals/decided?decision=&from=&to=.
 // A read-only history of past decisions, with chips for the decision and a date range.
@@ -141,8 +142,8 @@ const styles = StyleSheet.create({
   clear: { alignSelf: 'flex-start', marginBottom: 6 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1 },
   text: { flex: 1, marginLeft: 12, marginRight: 8 },
-  title: { fontSize: 15, fontWeight: '700' },
+  title: { fontSize: 15, fontFamily: fonts.bold },
   small: { fontSize: 12, marginTop: 1 },
   pill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 4 },
-  pillText: { fontSize: 12, fontWeight: '600' },
+  pillText: { fontSize: 12, fontFamily: fonts.semibold },
 });

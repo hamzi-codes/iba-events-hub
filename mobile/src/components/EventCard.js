@@ -6,6 +6,7 @@ import { formatDateTime } from '../utils/dates';
 import { seatsTag } from '../utils/eventState';
 import CategoryChips from './CategoryChips';
 import StatusPill from './StatusPill';
+import { fonts } from '../theme/theme';
 
 // One event row as drawn on the Organisation page: date and time with venue on the left,
 // the event name next to it, and a label on the right. The label shows the status for
@@ -63,5 +64,5 @@ const styles = StyleSheet.create({
   right: { marginLeft: 4, maxWidth: 90 },
   small: { fontSize: 12 },
   seats: { fontSize: 12, textAlign: 'right' },
-  title: { fontSize: 15, fontWeight: '700' },
+  title: { fontSize: 15, fontFamily: fonts.bold },
 });

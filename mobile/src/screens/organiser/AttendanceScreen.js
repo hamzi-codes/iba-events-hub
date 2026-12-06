@@ -11,6 +11,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
 import useBottomInset from '../../utils/useBottomInset';
 import { friendlyError } from '../../utils/eventState';
+import { fonts } from '../../theme/theme';
 
 // S2-16: Attendance sheet (FR-ATT-02, 03, FR-CRT-01).
 // Tick who came, Save Attendance, then Finish and Send Certificates. Once finished the sheet is
@@ -161,7 +162,7 @@ export default function AttendanceScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: 16, paddingBottom: 24 },
-  title: { fontWeight: '700', fontSize: 16, marginBottom: 8 },
+  title: { fontFamily: fonts.bold, fontSize: 16, marginBottom: 8 },
   bar: { padding: 10, borderRadius: 6, marginBottom: 8, overflow: 'hidden' },
   progress: { marginBottom: 8 },
   selectAll: { alignSelf: 'flex-start' },

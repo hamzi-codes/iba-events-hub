@@ -10,5 +10,6 @@ Changes made after the Sprint 2 PRs (#22 to #47) were merged, found while checki
 | 6 Dec 2026 | #51 | Bottom buttons keep clear of the phone navigation bar (new `useBottomInset`). | Test document: device checks |
 | 6 Dec 2026 | #52 | Failed demo emails keep a stored body, so Admin > Delivery failures > Retry works. Certificate emails still cannot be resent (by design). | Test document only |
 | 6 Dec 2026 | #53 | Register, favourites, reminders, Add to calendar and My registrations are student accounts only. Server returns 403 FORBIDDEN to organiser, approver and admin accounts. New Postman folder 8. | SRS FR-REG, FR-ENG, role table; deviations; Postman results |
+| 6 Dec 2026 | New look 1 | Look only: new colour palette (navy, blue, amber, teal for success), Poppins and Inter fonts, our own logo mark, branded loading screen, new app icon and splash, tab bar and status pill restyle. No screen, role or API change. Revert point before the new look: commit c8c89ff (merge of #53). | Wireframes v1.2 (look note), manual screenshots, deviations (BR-05 logo is our own mark) |
 
 Open questions: keep or remove the `multi.organiser.test` account (one organiser linked to two organisations, not in the SRS); rename or merge the extra Trello list "Sprint 1 Done".
