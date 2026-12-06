@@ -6,7 +6,8 @@ import { formatDateTime } from '../utils/dates';
 import { seatsTag } from '../utils/eventState';
 import CategoryChips from './CategoryChips';
 import StatusPill from './StatusPill';
-import { fonts } from '../theme/theme';
+import { fonts, palette } from '../theme/theme';
+import { coverColors, coverKind } from './CoverArt';
 
 // One event row as drawn on the Organisation page: date and time with venue on the left,
 // the event name next to it, and a label on the right. The label shows the status for
@@ -33,13 +34,14 @@ export default function EventCard({ event, onPress, right, testID }) {
       accessibilityLabel={`${event.title}, ${formatDateTime(event.startAt)}, ${place}`}
       style={({ pressed }) => [
         styles.card,
-        { borderColor: theme.colors.outline, backgroundColor: theme.colors.surface, opacity: pressed ? 0.7 : 1 },
+        { borderColor: palette.outlineSoft, backgroundColor: theme.colors.surface, opacity: pressed ? 0.85 : 1 },
       ]}
       testID={testID}
     >
+      <View style={[styles.stripe, { backgroundColor: coverColors(coverKind(event.eventCategories))[1] }]} />
       <View style={styles.left}>
         <Text style={styles.small}>{formatDateTime(event.startAt)}</Text>
-        <Text style={[styles.small, { color: theme.colors.onSurfaceVariant }]}>{place}</Text>
+        <Text style={[styles.small, styles.place]}>{place}</Text>
       </View>
       <View style={styles.middle}>
         <Text style={styles.title}>{event.title}</Text>
@@ -55,14 +57,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 4,
-    padding: 12,
+    borderRadius: 16,
+    paddingVertical: 12,
+    paddingRight: 12,
+    paddingLeft: 16,
     marginBottom: 10,
+    overflow: 'hidden',
+    elevation: 1,
+    shadowColor: palette.primaryDark,
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
   },
+  place: { color: palette.textMuted, fontFamily: fonts.regular },
+  stripe: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },
   left: { flex: 1.1 },
   middle: { flex: 1.3, paddingHorizontal: 8 },
   right: { marginLeft: 4, maxWidth: 90 },
-  small: { fontSize: 12 },
-  seats: { fontSize: 12, textAlign: 'right' },
-  title: { fontSize: 15, fontFamily: fonts.bold },
+  small: { fontSize: 12, fontFamily: fonts.medium, color: palette.primary },
+  seats: { fontSize: 12, textAlign: 'right', fontFamily: fonts.semibold, color: palette.success },
+  title: { fontSize: 15, fontFamily: fonts.heading, color: palette.primaryDark },
 });
