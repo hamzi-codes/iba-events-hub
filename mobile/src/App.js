@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { Poppins_600SemiBold, Poppins_700Bold } from '@expo-google-fonts/poppins';
@@ -22,6 +22,9 @@ const navigationTheme = {
 // Keep the splash screen up until the fonts are ready, so text never flashes in the wrong font.
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
+// On a computer screen the web version is kept to a phone-sized column in the middle of the page.
+const webFrame = { width: '100%', maxWidth: 480, marginLeft: 'auto', marginRight: 'auto', overflow: 'hidden' };
+
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
@@ -40,7 +43,7 @@ export default function App() {
   if (!fontsLoaded && !fontError) return null;
 
   return (
-    <View style={{ flex: 1 }} onLayout={onLayout}>
+    <View style={[{ flex: 1 }, Platform.OS === 'web' && webFrame]} onLayout={onLayout}>
     <SafeAreaProvider>
       <PaperProvider theme={theme}>
         <AuthProvider>
