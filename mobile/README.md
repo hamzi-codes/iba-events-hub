@@ -12,6 +12,12 @@ npx expo start            # scan the QR code with Expo Go
 
 Use `npx expo start --tunnel` if campus Wi-Fi blocks the phone from reaching the laptop.
 
+## Web version and Android install file
+
+- Web: `npm run build:web` writes `dist/` (static files). Vercel builds it from the `mobile` folder (see `vercel.json`). On a phone, open the link and use "Add to Home Screen".
+- Android: `npx eas-cli build --platform android --profile preview` gives an install link (APK). After that, merges to `main` reach installed phones over the air (`.github/workflows/mobile-update.yml`, needs the `EXPO_TOKEN` secret). A new native package needs a new build.
+- `app.config.js` has `EAS_PROJECT_ID`, filled in from `npx eas-cli init`.
+
 ## Environment (`.env`, never committed)
 
 | Variable | Meaning |

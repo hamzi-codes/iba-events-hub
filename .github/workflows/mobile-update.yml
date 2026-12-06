@@ -1,0 +1,36 @@
+# When code for the app reaches main, send it to installed Android phones as an over-the-air update (EAS Update).
+# Needs the repository secret EXPO_TOKEN. Without it this job is skipped.
+name: Mobile update
+
+on:
+  push:
+    branches: [main]
+    paths: ['mobile/**']
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_PUBLIC_API_URL: https://iba-events-hub-api.vercel.app/api/v1
+      EXPO_PUBLIC_USE_MOCKS: 'false'
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Check for the Expo token
+        id: token
+        run: echo "present=${{ env.EXPO_TOKEN != '' }}" >> "$GITHUB_OUTPUT"
+        working-directory: .
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.present == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.present == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+        if: steps.token.outputs.present == 'true'
+      - run: npx eas-cli@latest update --channel main --message "${{ github.event.head_commit.message }}" --non-interactive
+        if: steps.token.outputs.present == 'true'
