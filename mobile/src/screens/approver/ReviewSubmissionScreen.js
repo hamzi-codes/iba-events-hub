@@ -14,6 +14,7 @@ import StatusPill from '../../components/StatusPill';
 import { useAuth } from '../../context/AuthContext';
 import useLoad from '../../hooks/useLoad';
 import { formatDay, formatTime } from '../../utils/dates';
+import { palette } from '../../theme/theme';
 
 // Screen 17: Review submission (APR-03, 08) and screen 18: the three decision sheets
 // (APR-04 to 06, 09). GET /events/:id, then POST /approvals/:id/approve, /request-changes
@@ -169,7 +170,7 @@ export default function ReviewSubmissionScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, paddingBottom: 40 },
-  box: { borderWidth: 1, borderRadius: 4, padding: 12, marginTop: 10 },
+  box: { borderWidth: 1, borderRadius: 14, padding: 12, marginTop: 10 },
   historyLink: { alignSelf: 'flex-start', marginVertical: 6 },
   buttons: { marginTop: 14 },
   button: { marginBottom: 10 },

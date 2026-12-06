@@ -16,7 +16,7 @@ import LoadingView from '../../components/LoadingView';
 import SegmentTabs from '../../components/SegmentTabs';
 import useLoad from '../../hooks/useLoad';
 import { friendlyError } from '../../utils/eventState';
-import { fonts } from '../../theme/theme';
+import { fonts, palette } from '../../theme/theme';
 
 // S2-06: My events > Registrations (FR-REG-04). GET /my/registrations?when=upcoming|past.
 // Each row shows a chip Registered or Cancelled. An upcoming registered event has
@@ -31,7 +31,7 @@ function StatusChip({ status }) {
   const active = status === 'ACTIVE';
   return (
     <Text
-      style={[styles.chip, { backgroundColor: active ? '#DDF3E4' : '#E6E8EB', color: active ? '#14502B' : theme.colors.onSurface }]}
+      style={[styles.chip, { backgroundColor: active ? palette.successSoft : '#EAEEF5', color: active ? '#0B6558' : '#3A4660' }]}
       testID="registration-chip"
     >
       {active ? 'Registered' : 'Cancelled'}

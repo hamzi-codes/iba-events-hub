@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button, RadioButton, Text, useTheme } from 'react-native-paper';
 
 import { formatDay, formatTime } from '../utils/dates';
-import { fonts } from '../theme/theme';
+import { fonts, palette } from '../theme/theme';
 
 // S2-20: under the conflict message, up to 3 other options (CNF-03). Pick one and tap
 // "Use selected option": the venue, date and times in the form change to that option.
@@ -47,7 +47,7 @@ export default function AlternativesList({ alternatives, onUse, testID }) {
 }
 
 const styles = StyleSheet.create({
-  box: { borderWidth: 1, borderRadius: 6, padding: 8, marginBottom: 12 },
+  box: { borderWidth: 1, borderRadius: 14, padding: 8, marginBottom: 12 },
   title: { fontFamily: fonts.bold, marginLeft: 8, marginTop: 4 },
   label: { textAlign: 'left' },
   use: { alignSelf: 'flex-start', marginLeft: 8, marginBottom: 4 },

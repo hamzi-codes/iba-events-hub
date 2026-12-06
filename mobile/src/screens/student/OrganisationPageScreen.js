@@ -89,7 +89,7 @@ export default function OrganisationPageScreen({ navigation, route }) {
               style={[styles.tab, selected && { borderBottomColor: theme.colors.primary }]}
               testID={`org-tab-${t.key}`}
             >
-              <Text style={[styles.tabText, selected && { fontFamily: fonts.bold, color: theme.colors.primary }]}>{t.label}</Text>
+              <Text style={[styles.tabText, selected && { fontFamily: fonts.semibold, color: theme.colors.primary }]}>{t.label}</Text>
             </Pressable>
           );
         })}

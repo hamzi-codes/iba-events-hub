@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Chip, Searchbar, Text, useTheme } from 'react-native-paper';
+import { Searchbar, Text, useTheme } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { getUsers } from '../../api/admin';
@@ -11,6 +11,7 @@ import LogoTile from '../../components/LogoTile';
 import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
 import { fonts } from '../../theme/theme';
+import FilterChip from '../../components/FilterChip';
 
 // Screen 21: Users (ADM-01). GET /admin/users?search=&role=&status=.
 // Search by name or email (about 300 ms after the last key), role chips, status chips.
@@ -58,16 +59,16 @@ export default function UsersScreen({ navigation }) {
         <Searchbar placeholder="Search name or email" value={typed} onChangeText={setTyped} style={styles.search} inputStyle={styles.searchInput} testID="users-search" />
         <View style={styles.chips}>
           {ROLE_FILTERS.map((f) => (
-            <Chip key={f.key} selected={roleKey === f.key} showSelectedOverlay onPress={() => setRoleKey(f.key)} style={styles.chip} testID={`users-role-${f.key}`}>
+            <FilterChip key={f.key} selected={roleKey === f.key} onPress={() => setRoleKey(f.key)} style={styles.chip} testID={`users-role-${f.key}`}>
               {f.label}
-            </Chip>
+            </FilterChip>
           ))}
         </View>
         <View style={styles.chips}>
           {STATUS_FILTERS.map((f) => (
-            <Chip key={f.key} selected={statusKey === f.key} showSelectedOverlay onPress={() => setStatusKey(f.key)} style={styles.chip} testID={`users-status-${f.key}`}>
+            <FilterChip key={f.key} selected={statusKey === f.key} onPress={() => setStatusKey(f.key)} style={styles.chip} testID={`users-status-${f.key}`}>
               {f.label}
-            </Chip>
+            </FilterChip>
           ))}
         </View>
         <ErrorBanner message={error?.message} onRetry={error ? reload : undefined} testID="users-error" />
@@ -83,7 +84,7 @@ export default function UsersScreen({ navigation }) {
               style={({ pressed }) => [styles.row, { borderBottomColor: theme.colors.outlineVariant, opacity: pressed ? 0.6 : 1 }]}
               testID={`user-${u.id}`}
             >
-              <LogoTile size={40} />
+              <LogoTile size={40} name={u.fullName} />
               <View style={styles.text}>
                 <Text style={styles.name}>{u.fullName}</Text>
                 <Text style={styles.small}>{u.email}</Text>

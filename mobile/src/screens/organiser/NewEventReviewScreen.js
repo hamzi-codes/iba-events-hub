@@ -13,7 +13,7 @@ import { useEventForm } from '../../context/EventFormContext';
 import useLoad from '../../hooks/useLoad';
 import { formatDay, formatTime, toUtcIso } from '../../utils/dates';
 import { FIELD_LABELS, ONLINE, buildPayload, mapServerFields } from '../../utils/eventForm';
-import { fonts } from '../../theme/theme';
+import { fonts, palette } from '../../theme/theme';
 
 // Screen 12: Review and submit (SUB-06, APR-01). POST /events.
 // Shows every value, who it goes to, and "Hidden from students until approved".
@@ -109,12 +109,12 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, paddingBottom: 40 },
   title: { fontFamily: fonts.bold, marginBottom: 10 },
-  box: { borderWidth: 1, borderRadius: 4, padding: 12, marginBottom: 14 },
+  box: { borderWidth: 1, borderRadius: 14, padding: 12, marginBottom: 14 },
   goesTo: { alignItems: 'center' },
   center: { textAlign: 'center' },
   small: { fontSize: 12, marginTop: 2 },
   submit: { marginTop: 6 },
   buttonContent: { height: 48 },
-  fieldProblems: { backgroundColor: '#FCE8E6', borderColor: '#B3261E', borderWidth: 1, borderRadius: 6, padding: 12, marginBottom: 12 },
+  fieldProblems: { backgroundColor: '#FCE8E6', borderColor: '#B3261E', borderWidth: 1, borderRadius: 14, padding: 12, marginBottom: 12 },
   fix: { marginTop: 6, fontStyle: 'italic' },
 });

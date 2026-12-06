@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { Button, Dialog, HelperText, Portal, Text, TextInput } from 'react-native-paper';
+import { palette } from '../theme/theme';
 
 // A confirmation sheet, optionally asking for a reason (screen 15, Cancel event).
 //   reasonLabel  : shows a reason box when set, for example "Reason (required)"
@@ -56,7 +57,7 @@ export default function ConfirmDialog({
                 numberOfLines={3}
                 value={reason}
                 placeholder={reasonPlaceholder}
-                placeholderTextColor="#8A919C"
+                placeholderTextColor={palette.textMuted}
                 onChangeText={(text) => {
                   setReason(text);
                   setTooShort(false);

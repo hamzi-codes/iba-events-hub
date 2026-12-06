@@ -42,7 +42,7 @@ function Content({ navigation, route }) {
               style={({ pressed }) => [styles.row, { borderBottomColor: theme.colors.outlineVariant, opacity: pressed ? 0.6 : 1 }]}
               testID={`queue-${ev.id}`}
             >
-              <LogoTile />
+              <LogoTile name={ev.organisationName} />
               <View style={styles.text}>
                 <Text style={styles.title}>{ev.title}</Text>
                 <Text style={styles.small}>{ev.organisationName}</Text>

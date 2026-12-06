@@ -9,6 +9,7 @@ import ErrorBanner from '../../components/ErrorBanner';
 import FormField from '../../components/FormField';
 import LogoPlaceholder from '../../components/LogoPlaceholder';
 import { validateCode } from '../../utils/validators';
+import { palette } from '../../theme/theme';
 
 // Screen 3: Verify your email (FR-AUT-02). POST /auth/verify-email and /auth/resend-code.
 // Both Create account (success) and Login (unverified account) land here with { email }.
@@ -129,7 +130,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 4,
+    borderRadius: 14,
     padding: 10,
     marginTop: 16,
   },

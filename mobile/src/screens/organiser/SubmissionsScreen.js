@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Chip, FAB, useTheme } from 'react-native-paper';
+import { FAB, useTheme } from 'react-native-paper';
 
 import { getMyEvents } from '../../api/events';
 import EmptyState from '../../components/EmptyState';
@@ -13,6 +13,7 @@ import StatusPill from '../../components/StatusPill';
 import { useEventForm } from '../../context/EventFormContext';
 import useLoad from '../../hooks/useLoad';
 import useBottomInset from '../../utils/useBottomInset';
+import FilterChip from '../../components/FilterChip';
 
 // Screen 9: My submissions (SUB-07). GET /my/events.
 // Status chips and a + button. Sprint 2 adds the Draft chip (S2-17).
@@ -54,17 +55,16 @@ function Content({ navigation }) {
           <ErrorBanner message={error?.message} onRetry={error ? reload : undefined} testID="submissions-error" />
           <View style={styles.chips}>
             {FILTERS.map((item) => (
-              <Chip
+              <FilterChip
                 key={item.key}
                 selected={filter === item.key}
-                showSelectedOverlay
                 onPress={() => setFilter(item.key)}
                 style={styles.chip}
                 accessibilityLabel={`Show ${item.label}`}
                 testID={`chip-${item.key}`}
               >
                 {item.label}
-              </Chip>
+              </FilterChip>
             ))}
           </View>
           {data && shown.length === 0 ? <EmptyState message={EMPTY_TEXT[filter]} testID="submissions-empty" /> : null}

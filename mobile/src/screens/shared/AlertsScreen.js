@@ -11,7 +11,7 @@ import { useAlerts } from '../../context/AlertsContext';
 import { useAuth } from '../../context/AuthContext';
 import useLoad from '../../hooks/useLoad';
 import { formatDateTime } from '../../utils/dates';
-import { fonts } from '../../theme/theme';
+import { fonts, palette } from '../../theme/theme';
 
 // S2-09: Alerts (FR-NOT-07), for every role. GET /notifications, POST /notifications/:id/read
 // and /notifications/read-all. Newest first, bold with a dot when unread. Tapping a row
@@ -103,7 +103,7 @@ export default function AlertsScreen({ navigation }) {
             accessibilityLabel={`${item.readAt ? '' : 'Unread. '}${item.title}`}
             style={({ pressed }) => [
               styles.row,
-              { borderColor: theme.colors.outline, backgroundColor: theme.colors.surface, opacity: pressed ? 0.7 : 1 },
+              { borderColor: item.readAt ? palette.outlineSoft : palette.primary, backgroundColor: item.readAt ? theme.colors.surface : palette.primarySoft, opacity: pressed ? 0.85 : 1 },
             ]}
             testID={`alert-${item.id}`}
           >
@@ -124,10 +124,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: 16, paddingBottom: 32 },
   markAll: { alignSelf: 'flex-end', marginBottom: 4 },
-  row: { flexDirection: 'row', borderWidth: 1, borderRadius: 4, padding: 12, marginBottom: 8 },
+  row: { flexDirection: 'row', borderWidth: 1, borderRadius: 16, padding: 14, marginBottom: 8 },
   dot: { width: 10, height: 10, borderRadius: 5, marginTop: 5, marginRight: 10 },
   text: { flex: 1 },
   title: { fontSize: 15, marginBottom: 2 },
-  unread: { fontFamily: fonts.bold },
-  time: { fontSize: 12, marginTop: 4, color: '#6B7280' },
+  unread: { fontFamily: fonts.semibold, color: palette.primaryDark },
+  time: { fontSize: 12, marginTop: 4, color: palette.textMuted },
 });
