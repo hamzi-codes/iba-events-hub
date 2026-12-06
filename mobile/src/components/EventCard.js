@@ -5,6 +5,7 @@ import { Text, useTheme } from 'react-native-paper';
 import { formatDateTime } from '../utils/dates';
 import { seatsTag } from '../utils/eventState';
 import CategoryChips from './CategoryChips';
+import SeatsBar from './SeatsBar';
 import StatusPill from './StatusPill';
 import { fonts, palette } from '../theme/theme';
 import { coverColors, coverKind } from './CoverArt';
@@ -23,9 +24,12 @@ export default function EventCard({ event, onPress, right, testID }) {
     ) : event.status !== 'APPROVED' ? (
       <StatusPill status={event.status} />
     ) : seats ? (
-      <Text style={[styles.seats, seats === 'Full' && { color: theme.colors.error }]} testID="event-seats-tag">
-        {seats}
-      </Text>
+      <View>
+        <Text style={[styles.seats, seats === 'Full' && { color: theme.colors.error }]} testID="event-seats-tag">
+          {seats}
+        </Text>
+        <SeatsBar event={event} testID="event-seats-bar" />
+      </View>
     ) : null;
   return (
     <Pressable
@@ -73,8 +77,8 @@ const styles = StyleSheet.create({
   stripe: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },
   left: { flex: 1.1 },
   middle: { flex: 1.3, paddingHorizontal: 8 },
-  right: { marginLeft: 4, maxWidth: 90 },
+  right: { marginLeft: 4, width: 90 },
   small: { fontSize: 12, fontFamily: fonts.medium, color: palette.primary },
-  seats: { fontSize: 12, textAlign: 'right', fontFamily: fonts.semibold, color: palette.success },
+  seats: { fontSize: 12, textAlign: 'right', marginBottom: 4, fontFamily: fonts.semibold, color: palette.success },
   title: { fontSize: 15, fontFamily: fonts.heading, color: palette.primaryDark },
 });

@@ -8,6 +8,7 @@ import { cancelRegistration, registerForEvent } from '../../api/registrations';
 import CategoryChips from '../../components/CategoryChips';
 import ErrorBanner from '../../components/ErrorBanner';
 import ReminderSheet from '../../components/ReminderSheet';
+import SeatsBar from '../../components/SeatsBar';
 import LoadingView from '../../components/LoadingView';
 import ScreenHeader from '../../components/ScreenHeader';
 import StatusPill from '../../components/StatusPill';
@@ -159,6 +160,11 @@ export default function EventDetailsScreen({ navigation, route }) {
               {event.registrationRequired && event.seatsLeft != null ? (
                 <InfoRow label="Seats left" value={`${event.seatsLeft} of ${event.capacity}`} testID="event-seats-left" />
               ) : null}
+              {event.registrationRequired && event.seatsLeft != null ? (
+                <View style={styles.seatsBar}>
+                  <SeatsBar event={event} testID="event-seats-bar" />
+                </View>
+              ) : null}
               {speaker ? <InfoRow label="Speaker" value={speaker} testID="event-speaker" /> : null}
               {event.presenterName ? <InfoRow label="Presenter" value={event.presenterName} /> : null}
               {event.thesisTitle ? <InfoRow label="Thesis" value={event.thesisTitle} /> : null}
@@ -231,6 +237,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', paddingVertical: 5 },
   label: { width: 96, color: palette.textMuted, fontFamily: fonts.medium },
   value: { flex: 1 },
+  seatsBar: { marginLeft: 96, marginTop: 2, marginBottom: 4 },
   registerButton: { marginTop: 16 },
   registerContent: { height: 48 },
   registerLabel: { fontFamily: fonts.semibold, fontSize: 16 },
