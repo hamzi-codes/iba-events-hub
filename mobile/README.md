@@ -12,6 +12,13 @@ npx expo start            # scan the QR code with Expo Go
 
 Use `npx expo start --tunnel` if campus Wi-Fi blocks the phone from reaching the laptop.
 
+## Team links
+
+- Web version (any phone or computer browser; on a phone use Share, then Add to Home Screen): https://iba-events-hub-app.vercel.app
+- Android install file (APK, has everything including reminders, calendar and certificate): https://expo.dev/accounts/teamexpolinc/projects/iba-events-hub/builds/7487648d-44cd-47a8-9042-e677637d2d10
+- Live API: https://iba-events-hub-api.vercel.app/api/v1 (health check at `/health`)
+- Test accounts use the password `Test@1234`, for example `student.test@iba.edu.pk` and `admin.test@iba.edu.pk`.
+
 ## Web version and Android install file
 
 - Web: `npm run build:web` writes `dist/` (static files). Vercel builds it from the `mobile` folder (see `vercel.json`). On a phone, open the link and use "Add to Home Screen".
