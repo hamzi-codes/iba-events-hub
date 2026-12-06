@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { fonts } from '../theme/theme';
+import { fonts, palette } from '../theme/theme';
 
 // A box that opens a list of choices. Label above, error text below (same look as FormField).
 // options: [{ value, label }]. onChange(value, option).
@@ -21,11 +21,11 @@ export default function DropdownField({ label, value, options, onChange, placeho
         accessibilityState={{ disabled: !!disabled }}
         style={[
           styles.box,
-          { borderColor: error ? theme.colors.error : theme.colors.outline, backgroundColor: disabled ? '#ECEEF1' : theme.colors.surface },
+          { borderColor: error ? theme.colors.error : theme.colors.outline, backgroundColor: disabled ? palette.outlineSoft : theme.colors.surface },
         ]}
         testID={testID}
       >
-        <Text style={[styles.value, !selected && { color: '#8A919C' }]} numberOfLines={1}>
+        <Text style={[styles.value, !selected && { color: palette.textMuted }]} numberOfLines={1}>
           {selected ? selected.label : placeholder}
         </Text>
         <MaterialCommunityIcons name="chevron-down" size={22} color={theme.colors.onSurface} />
@@ -69,11 +69,11 @@ export default function DropdownField({ label, value, options, onChange, placeho
 
 const styles = StyleSheet.create({
   wrapper: { marginBottom: 2 },
-  label: { marginBottom: 4, fontSize: 15 },
+  label: { marginBottom: 4, fontSize: 14, fontFamily: fonts.medium, color: palette.primaryDark },
   box: {
     minHeight: 44,
     borderWidth: 1,
-    borderRadius: 4,
+    borderRadius: 12,
     paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',

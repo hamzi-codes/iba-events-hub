@@ -2,6 +2,7 @@ import React, { forwardRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { HelperText, Text, TextInput } from 'react-native-paper';
 
+import { fonts, palette } from '../theme/theme';
 // Wireframe field: label ABOVE the box, placeholder inside, error text right under it
 // (FR-SUB-05: field errors next to the field). "hint" shows when there is no error,
 // e.g. the password rule on Create account.
@@ -19,8 +20,12 @@ const FormField = forwardRef(function FormField(
         ref={ref}
         mode="outlined"
         dense
+        outlineColor={palette.outline}
+        activeOutlineColor={palette.primary}
+        outlineStyle={{ borderRadius: 12 }}
+        style={{ backgroundColor: palette.surface }}
         placeholder={placeholder}
-        placeholderTextColor="#8A919C"
+        placeholderTextColor={palette.textMuted}
         value={value}
         onChangeText={onChangeText}
         error={!!error}
@@ -56,7 +61,7 @@ const FormField = forwardRef(function FormField(
 
 const styles = StyleSheet.create({
   wrapper: { marginBottom: 2 },
-  label: { marginBottom: 4, fontSize: 15 },
+  label: { marginBottom: 4, fontSize: 14, fontFamily: fonts.medium, color: palette.primaryDark },
   spacer: { height: 8 },
 });
 

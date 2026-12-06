@@ -21,6 +21,6 @@ export default function OfflineBanner() {
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: '#5E4500', paddingHorizontal: 16, paddingBottom: 6 },
-  text: { color: '#FFF4D6', fontSize: 12 },
+  bar: { backgroundColor: '#0E2A63', paddingHorizontal: 16, paddingBottom: 6 },
+  text: { color: '#FFF3DC', fontSize: 12 },
 });
