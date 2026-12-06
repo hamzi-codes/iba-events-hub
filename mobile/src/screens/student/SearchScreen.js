@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
-import { Appbar, Button, Chip, Text, TextInput, useTheme } from 'react-native-paper';
+import { Appbar, Button, Text, TextInput, useTheme } from 'react-native-paper';
 
 import { getEventCategories, searchEvents } from '../../api/discover';
 import DateTimeField from '../../components/DateTimeField';
 import EmptyState from '../../components/EmptyState';
 import ErrorBanner from '../../components/ErrorBanner';
 import EventCard from '../../components/EventCard';
+import FilterChip from '../../components/FilterChip';
 import SwitchRow from '../../components/SwitchRow';
 import useLoad from '../../hooks/useLoad';
-import { fonts } from '../../theme/theme';
+import { fonts, palette } from '../../theme/theme';
 
 // S2-03: Search and filter (FR-BRW-10, CAT-04). GET /events/search.
 // A search box (at least 2 characters, or empty when a category is chosen), "Organised by"
@@ -73,15 +74,18 @@ export default function SearchScreen({ navigation, route }) {
         onSubmitEditing={apply}
         returnKeyType="search"
         left={<TextInput.Icon icon="magnify" />}
+        outlineColor={palette.outline}
+        activeOutlineColor={palette.primary}
+        outlineStyle={{ borderRadius: 999 }}
         style={styles.input}
         testID="search-input"
       />
       <Text style={styles.label}>Organised by</Text>
       <View style={styles.chips}>
         {ORGANISED_BY.map((o) => (
-          <Chip key={o.key} selected={filters.category === o.key} showSelectedOverlay onPress={() => set({ category: o.key })} style={styles.chip} testID={`organised-${o.key}`}>
+          <FilterChip key={o.key} selected={filters.category === o.key} onPress={() => set({ category: o.key })} testID={`organised-${o.key}`}>
             {o.label}
-          </Chip>
+          </FilterChip>
         ))}
       </View>
       {(categories.data || []).length > 0 ? (
@@ -89,9 +93,9 @@ export default function SearchScreen({ navigation, route }) {
           <Text style={styles.label}>Category</Text>
           <View style={styles.chips}>
             {categories.data.map((c) => (
-              <Chip key={c.key} selected={filters.keys.includes(c.key)} showSelectedOverlay onPress={() => toggleKey(c.key)} style={styles.chip} testID={`search-category-${c.key}`}>
+              <FilterChip key={c.key} selected={filters.keys.includes(c.key)} onPress={() => toggleKey(c.key)} testID={`search-category-${c.key}`}>
                 {c.name}
-              </Chip>
+              </FilterChip>
             ))}
           </View>
         </View>
@@ -103,7 +107,7 @@ export default function SearchScreen({ navigation, route }) {
         <Button onPress={clear} testID="search-clear">
           Clear
         </Button>
-        <Button mode="contained" onPress={apply} loading={busy} disabled={busy} testID="search-apply">
+        <Button mode="contained" buttonColor={palette.primary} onPress={apply} loading={busy} disabled={busy} testID="search-apply">
           Apply
         </Button>
       </View>
@@ -137,9 +141,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: 16, paddingBottom: 32 },
   input: { marginBottom: 8 },
-  label: { fontFamily: fonts.bold, marginTop: 8, marginBottom: 6 },
+  label: { fontFamily: fonts.semibold, color: palette.primaryDark, marginTop: 8, marginBottom: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap' },
-  chip: { marginRight: 6, marginBottom: 6 },
-  buttons: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 8 },
-  count: { fontFamily: fonts.bold, marginVertical: 8 },
+    buttons: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 8 },
+  count: { fontFamily: fonts.heading, color: palette.primaryDark, marginVertical: 8 },
 });

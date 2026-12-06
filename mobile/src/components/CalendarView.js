@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Chip, IconButton, Text, useTheme } from 'react-native-paper';
+import { IconButton, Text, useTheme } from 'react-native-paper';
 
 import { getCalendar, getEventCategories } from '../api/discover';
 import useLoad from '../hooks/useLoad';
@@ -12,12 +12,15 @@ import {
   firstWeekday,
   formatTime,
   monthTitle,
+  nowInPakistan,
 } from '../utils/dates';
 import CategoryChips from './CategoryChips';
 import EmptyState from './EmptyState';
+import FilterChip from './FilterChip';
 import ErrorBanner from './ErrorBanner';
 import LoadingView from './LoadingView';
-import { fonts } from '../theme/theme';
+import { fonts, palette } from '../theme/theme';
+import { coverColors, coverKind } from './CoverArt';
 
 // S2-02: Calendar view (FR-CAL-01, CAT-04). GET /calendar?month=YYYY-MM&category=&eventCategory=
 // A month grid with a mark on days that have events, previous and next month, "Organised by"
@@ -53,6 +56,7 @@ export default function CalendarView({ onOpenEvent }) {
   for (let i = 0; i < firstWeekday(month); i += 1) cells.push(null);
   for (let d = 1; d <= daysInMonth(month); d += 1) cells.push(d);
 
+  const todayKey = nowInPakistan().format('YYYY-MM-DD');
   const keyFor = (d) => `${month}-${String(d).padStart(2, '0')}`;
   const dayEvents = selectedDay ? byDay[selectedDay] || [] : [];
 
@@ -72,9 +76,9 @@ export default function CalendarView({ onOpenEvent }) {
       <Text style={styles.label}>Organised by</Text>
       <View style={styles.chips}>
         {ORGANISED_BY.map((o) => (
-          <Chip key={o.key} selected={category === o.key} showSelectedOverlay onPress={() => setCategory(o.key)} style={styles.chip} testID={`calendar-organised-${o.key}`}>
+          <FilterChip key={o.key} selected={category === o.key} onPress={() => setCategory(o.key)} testID={`calendar-organised-${o.key}`}>
             {o.label}
-          </Chip>
+          </FilterChip>
         ))}
       </View>
 
@@ -82,13 +86,13 @@ export default function CalendarView({ onOpenEvent }) {
         <View>
           <Text style={styles.label}>Category</Text>
           <View style={styles.chips}>
-            <Chip selected={eventCategory === null} showSelectedOverlay onPress={() => setEventCategory(null)} style={styles.chip} testID="calendar-category-all">
+            <FilterChip selected={eventCategory === null} onPress={() => setEventCategory(null)} testID="calendar-category-all">
               All categories
-            </Chip>
+            </FilterChip>
             {categories.data.map((c) => (
-              <Chip key={c.key} selected={eventCategory === c.key} showSelectedOverlay onPress={() => setEventCategory(c.key)} style={styles.chip} testID={`calendar-category-${c.key}`}>
+              <FilterChip key={c.key} selected={eventCategory === c.key} onPress={() => setEventCategory(c.key)} testID={`calendar-category-${c.key}`}>
                 {c.name}
-              </Chip>
+              </FilterChip>
             ))}
           </View>
         </View>
@@ -105,17 +109,20 @@ export default function CalendarView({ onOpenEvent }) {
           const key = keyFor(d);
           const has = Boolean(byDay[key]);
           const selected = selectedDay === key;
+          const today = key === todayKey;
           return (
             <Pressable
               key={key}
               onPress={() => setSelectedDay(selected ? null : key)}
               accessibilityRole="button"
               accessibilityLabel={`${d} ${monthTitle(month)}${has ? `, ${byDay[key].length} events` : ''}`}
-              style={[styles.cell, selected && { backgroundColor: theme.colors.secondaryContainer, borderRadius: 6 }]}
+              style={styles.cell}
               testID={`calendar-day-${d}`}
             >
-              <Text>{d}</Text>
-              <View style={[styles.mark, { backgroundColor: has ? theme.colors.primary : 'transparent' }]} />
+              <View style={[styles.day, today && styles.dayToday, selected && styles.daySelected]}>
+                <Text style={[styles.dayText, selected && styles.dayTextOn]}>{d}</Text>
+              </View>
+              <View style={[styles.mark, { backgroundColor: has ? palette.accent : 'transparent' }]} />
             </Pressable>
           );
         })}
@@ -135,9 +142,10 @@ export default function CalendarView({ onOpenEvent }) {
               key={e.id}
               onPress={() => onOpenEvent(e)}
               accessibilityRole="button"
-              style={[styles.event, { borderColor: theme.colors.outline, backgroundColor: theme.colors.surface }]}
+              style={[styles.event, { borderColor: palette.outlineSoft, backgroundColor: theme.colors.surface }]}
               testID={`calendar-event-${e.id}`}
             >
+              <View style={[styles.eventStripe, { backgroundColor: coverColors(coverKind(e.eventCategories))[1] }]} />
               <Text style={styles.eventTitle}>{e.title}</Text>
               <Text>{`${formatTime(e.startAt)} - ${formatTime(e.endAt)} · ${e.organisationName}`}</Text>
               <CategoryChips categories={e.eventCategories} />
@@ -151,16 +159,21 @@ export default function CalendarView({ onOpenEvent }) {
 
 const styles = StyleSheet.create({
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  month: { fontSize: 18, fontFamily: fonts.bold },
-  label: { fontFamily: fonts.bold, marginTop: 6, marginBottom: 6 },
+  month: { fontSize: 18, fontFamily: fonts.heading, color: palette.primaryDark },
+  label: { fontFamily: fonts.semibold, color: palette.primaryDark, marginTop: 6, marginBottom: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap' },
-  chip: { marginRight: 6, marginBottom: 6 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 8 },
-  weekday: { width: `${100 / 7}%`, textAlign: 'center', fontFamily: fonts.bold, paddingBottom: 4 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 8, backgroundColor: palette.surface, borderRadius: 18, padding: 8, borderWidth: 1, borderColor: palette.outlineSoft },
+  weekday: { width: `${100 / 7}%`, textAlign: 'center', fontFamily: fonts.semibold, color: palette.textMuted, paddingBottom: 4 },
   cell: { width: `${100 / 7}%`, height: 46, alignItems: 'center', justifyContent: 'center' },
-  mark: { width: 6, height: 6, borderRadius: 3, marginTop: 3 },
+  day: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  dayToday: { borderWidth: 1.5, borderColor: palette.primary },
+  daySelected: { backgroundColor: palette.primary, borderColor: palette.primary },
+  dayText: { fontFamily: fonts.medium, color: palette.text },
+  dayTextOn: { color: palette.onPrimary },
+  mark: { width: 6, height: 6, borderRadius: 3, marginTop: 1 },
   dayList: { marginTop: 12 },
   noDay: { marginBottom: 8 },
-  event: { borderWidth: 1, borderRadius: 4, padding: 12, marginBottom: 8 },
-  eventTitle: { fontFamily: fonts.bold, fontSize: 15 },
+  event: { borderWidth: 1, borderRadius: 16, paddingVertical: 12, paddingRight: 12, paddingLeft: 18, marginBottom: 8, overflow: 'hidden' },
+  eventStripe: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },
+  eventTitle: { fontFamily: fonts.heading, fontSize: 15, color: palette.primaryDark },
 });
