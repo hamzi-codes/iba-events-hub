@@ -5,16 +5,20 @@ import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { getCategories } from '../../api/browse';
-import { getEventCategories } from '../../api/discover';
+import { getEventCategories, searchEvents } from '../../api/discover';
+import Avatar from '../../components/Avatar';
 import CalendarView from '../../components/CalendarView';
 import SegmentTabs from '../../components/SegmentTabs';
 import { useAlerts } from '../../context/AlertsContext';
+import { useAuth } from '../../context/AuthContext';
+import { isStudentOnly } from '../../navigation/roleHome';
+import { formatDateTime, nowInPakistan } from '../../utils/dates';
 import EmptyState from '../../components/EmptyState';
 import ErrorBanner from '../../components/ErrorBanner';
 import LoadingView from '../../components/LoadingView';
 import LogoTile from '../../components/LogoTile';
 import useLoad from '../../hooks/useLoad';
-import { coverColors, coverKind } from '../../components/CoverArt';
+import CoverArt, { coverColors, coverKind } from '../../components/CoverArt';
 import { fonts, palette } from '../../theme/theme';
 
 // Screen 5: Home (BRW-01, BRW-06). GET /categories.
@@ -27,6 +31,18 @@ export default function HomeScreen({ navigation }) {
   const theme = useTheme();
   const { data, error, loading, refreshing, reload, refresh } = useLoad(() => getCategories(), []);
   const eventCategories = useLoad(() => getEventCategories(), []);
+  const { user } = useAuth();
+  const studentOnly = isStudentOnly(user);
+  const firstName = (user?.fullName || '').split(/\s+/)[0];
+  // "Happening this week": approved events in the next 7 days (students only). Hidden when empty or when it fails.
+  const week = useLoad(
+    () =>
+      studentOnly
+        ? searchEvents({ from: nowInPakistan().format('YYYY-MM-DD'), to: nowInPakistan().add(7, 'day').format('YYYY-MM-DD') })
+        : Promise.resolve({ items: [] }),
+    [studentOnly]
+  );
+  const weekEvents = ((week.data && week.data.items) || []).filter((e) => e.status === 'APPROVED' && new Date(e.endAt) > new Date()).slice(0, 6);
   const { unread, refreshUnread } = useAlerts();
   const [mode, setMode] = useState('browse'); // browse | calendar
 
@@ -73,8 +89,38 @@ export default function HomeScreen({ navigation }) {
       ) : (
         <ScrollView
           contentContainerStyle={styles.content}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { refresh(); week.reload(); }} />}
         >
+          <View style={styles.greeting} testID="home-greeting">
+            <View style={styles.flex}>
+              <Text style={styles.hello}>{firstName ? `Hi, ${firstName}` : 'Hi there'}</Text>
+              <Text style={styles.helloSub}>Here is what is on at IBA.</Text>
+            </View>
+            <Avatar name={user?.fullName} />
+          </View>
+          {weekEvents.length > 0 ? (
+            <View>
+              <Text style={styles.browseBy}>Happening this week</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryRow} testID="home-week-strip">
+                {weekEvents.map((e) => (
+                  <Pressable
+                    key={e.id}
+                    onPress={() => navigation.navigate('EventDetails', { eventId: e.id })}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${e.title}, ${formatDateTime(e.startAt)}`}
+                    style={styles.weekCard}
+                    testID={`home-week-${e.id}`}
+                  >
+                    <CoverArt kind={coverKind(e.eventCategories)} style={styles.weekCover} />
+                    <View style={styles.weekText}>
+                      <Text style={styles.weekTitle} numberOfLines={2}>{e.title}</Text>
+                      <Text style={styles.weekDate}>{formatDateTime(e.startAt)}</Text>
+                    </View>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
+          ) : null}
           <ErrorBanner message={error?.message} onRetry={error ? reload : undefined} testID="home-error" />
           {data && data.length === 0 ? (
             <EmptyState message="There is nothing to browse yet. Please check back soon." testID="home-empty" />
@@ -130,6 +176,14 @@ export default function HomeScreen({ navigation }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, paddingBottom: 32 },
+  greeting: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
+  hello: { fontSize: 22, fontFamily: fonts.headingBold, color: palette.primaryDark },
+  helloSub: { color: palette.textMuted, marginTop: 2 },
+  weekCard: { width: 160, backgroundColor: palette.surface, borderRadius: 16, borderWidth: 1, borderColor: palette.outlineSoft, overflow: 'hidden', marginRight: 10 },
+  weekCover: { height: 64 },
+  weekText: { padding: 10 },
+  weekTitle: { fontFamily: fonts.heading, fontSize: 13, color: palette.primaryDark },
+  weekDate: { fontSize: 11, color: palette.textMuted, marginTop: 4 },
   browseBy: { fontSize: 16, fontFamily: fonts.heading, color: palette.primaryDark, marginBottom: 10 },
   badge: { position: 'absolute', top: 4, right: 4 },
   searchBar: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginBottom: 8, padding: 12, borderWidth: 1, borderRadius: 999 },
