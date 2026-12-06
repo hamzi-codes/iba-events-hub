@@ -3,10 +3,7 @@
 
 const PDFDocument = require('pdfkit');
 
-// pdfkit loads its built-in font data (Helvetica, Times) from inside its own package while it
-// draws the page, with a require call that Vercel's file tracer cannot see. On Vercel those
-// files were left out of the deployment, so every certificate failed (sending and download).
-// Naming the fonts we use here makes the tracer include them. The values are not used.
+// Lets Vercel include pdfkit's font files, which it cannot see otherwise.
 require('pdfkit/standard-fonts/Helvetica');
 require('pdfkit/standard-fonts/HelveticaBold');
 require('pdfkit/standard-fonts/TimesBoldItalic');
