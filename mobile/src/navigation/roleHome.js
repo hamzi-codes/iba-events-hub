@@ -10,3 +10,10 @@ export function getHomeRoute(user) {
   if (approver) return 'ApproverTabs';
   return 'StudentTabs';
 }
+
+// Register, favourites, reminders and calendar are for student accounts only. Organisers, approvers
+// and admins use their own student account for those (docs/deviations.md, 6 Dec 2026).
+export function isStudentOnly(user) {
+  const roles = user?.roles || [];
+  return !roles.some((r) => r === 'organiser' || r === 'approver' || r === 'admin');
+}
