@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, IconButton, Text, useTheme } from 'react-native-paper';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { addFavourite, getMyReminders, removeFavourite } from '../../api/engagement';
 import { getEvent } from '../../api/events';
@@ -19,7 +18,8 @@ import { isStudentOnly } from '../../navigation/roleHome';
 import { friendlyError, registerButtonState } from '../../utils/eventState';
 import { useOffline } from '../../utils/offlineCache';
 import { addEventToPhoneCalendar } from '../../utils/phoneCalendar';
-import { fonts } from '../../theme/theme';
+import CoverArt, { coverKind } from '../../components/CoverArt';
+import { fonts, palette } from '../../theme/theme';
 
 // Screen 8: Event details (BRW-05, 06). GET /events/:id.
 // Title, organiser, type, date, start and end, venue, capacity, speaker (only if present),
@@ -29,7 +29,7 @@ function InfoRow({ label, value, testID }) {
   const theme = useTheme();
   return (
     <View style={styles.row} testID={testID}>
-      <Text style={[styles.label, { color: theme.colors.onSurfaceVariant }]}>{label}</Text>
+      <Text style={styles.label}>{label}</Text>
       <Text style={styles.value}>{value}</Text>
     </View>
   );
@@ -118,9 +118,7 @@ export default function EventDetailsScreen({ navigation, route }) {
           <ErrorBanner message={error?.message} onRetry={error ? reload : undefined} testID="event-error" />
           {event ? (
             <>
-              <View style={styles.image} accessibilityLabel="Event image placeholder">
-                <MaterialCommunityIcons name="image-outline" size={36} color="#7C828B" />
-              </View>
+              <CoverArt kind={coverKind(event.eventCategories)} radius={20} style={styles.image} />
               {event.status !== 'APPROVED' ? (
                 <View style={styles.pill}>
                   <StatusPill status={event.status} testID="event-status" />
@@ -145,7 +143,7 @@ export default function EventDetailsScreen({ navigation, route }) {
               <InfoRow label="Type" value={event.eventType} />
               {event.eventCategories && event.eventCategories.length > 0 ? (
                 <View style={styles.row}>
-                  <Text style={[styles.label, { color: theme.colors.onSurfaceVariant }]}>Category</Text>
+                  <Text style={styles.label}>Category</Text>
                   <View style={styles.value}>
                     <CategoryChips
                       categories={event.eventCategories}
@@ -170,7 +168,10 @@ export default function EventDetailsScreen({ navigation, route }) {
               <ErrorBanner message={actionError} testID="register-error" />
               {info ? <Text style={styles.info} testID="event-info">{info}</Text> : null}
               <Button
-                mode="contained"
+                mode={button.action === 'register' ? 'contained' : 'outlined'}
+                buttonColor={button.action === 'register' ? palette.accent : undefined}
+                textColor={button.action === 'register' ? palette.onAccent : palette.primary}
+                labelStyle={styles.registerLabel}
                 onPress={() => handleRegister(button.action)}
                 disabled={button.disabled || busy || offline}
                 loading={busy}
@@ -220,18 +221,19 @@ export default function EventDetailsScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, paddingBottom: 40 },
-  image: { height: 110, backgroundColor: '#DADCE0', alignItems: 'center', justifyContent: 'center', borderRadius: 4, marginBottom: 14 },
+  image: { height: 150, marginBottom: 14 },
   pill: { marginBottom: 8 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 6 },
-  title: { fontFamily: fonts.bold, marginTop: 6 },
-  info: { color: '#14502B', marginTop: 8 },
+  title: { fontFamily: fonts.headingBold, color: palette.primaryDark, marginTop: 6 },
+  info: { color: palette.success, marginTop: 8 },
   actions: { flexDirection: 'row', marginTop: 10 },
   gap: { marginLeft: 8 },
   row: { flexDirection: 'row', paddingVertical: 5 },
-  label: { width: 96 },
+  label: { width: 96, color: palette.textMuted, fontFamily: fonts.medium },
   value: { flex: 1 },
   registerButton: { marginTop: 16 },
-  registerContent: { height: 46 },
-  descriptionBox: { marginTop: 16 },
-  descriptionLabel: { fontFamily: fonts.bold, marginBottom: 4 },
+  registerContent: { height: 48 },
+  registerLabel: { fontFamily: fonts.semibold, fontSize: 16 },
+  descriptionBox: { marginTop: 16, backgroundColor: palette.surface, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: palette.outlineSoft },
+  descriptionLabel: { fontFamily: fonts.heading, color: palette.primaryDark, marginBottom: 4 },
 });

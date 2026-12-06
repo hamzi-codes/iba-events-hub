@@ -14,7 +14,8 @@ import ErrorBanner from '../../components/ErrorBanner';
 import LoadingView from '../../components/LoadingView';
 import LogoTile from '../../components/LogoTile';
 import useLoad from '../../hooks/useLoad';
-import { fonts } from '../../theme/theme';
+import { coverColors, coverKind } from '../../components/CoverArt';
+import { fonts, palette } from '../../theme/theme';
 
 // Screen 5: Home (BRW-01, BRW-06). GET /categories.
 // Three cards: Societies, Schools, Departments, each with the number of organisations.
@@ -39,7 +40,7 @@ export default function HomeScreen({ navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: theme.colors.background }}>
-        <Appbar.Content title="IBA Events" titleStyle={{ fontFamily: fonts.bold }} />
+        <Appbar.Content title="IBA Events" titleStyle={{ fontFamily: fonts.heading, fontSize: 22, color: palette.primaryDark }} />
         <View>
           <Appbar.Action
             icon="bell-outline"
@@ -47,17 +48,17 @@ export default function HomeScreen({ navigation }) {
             accessibilityLabel={unread > 0 ? `Alerts, ${unread} unread` : 'Alerts'}
             testID="home-bell"
           />
-          {unread > 0 ? <Badge style={styles.badge}>{unread}</Badge> : null}
+          {unread > 0 ? <Badge style={styles.badge} size={16}>{unread}</Badge> : null}
         </View>
       </Appbar.Header>
       <Pressable
         onPress={() => navigation.navigate('Search')}
         accessibilityRole="search"
         accessibilityLabel="Search events"
-        style={[styles.searchBar, { borderColor: theme.colors.outline, backgroundColor: theme.colors.surface }]}
+        style={[styles.searchBar, { borderColor: palette.outlineSoft, backgroundColor: theme.colors.surface }]}
         testID="home-search"
       >
-        <MaterialCommunityIcons name="magnify" size={22} color={theme.colors.onSurfaceVariant} />
+        <MaterialCommunityIcons name="magnify" size={22} color={palette.primary} />
         <Text style={{ marginLeft: 8, color: theme.colors.onSurfaceVariant }}>Search events</Text>
       </Pressable>
       <View style={styles.switch}>
@@ -88,9 +89,10 @@ export default function HomeScreen({ navigation }) {
                     onPress={() => navigation.navigate('CategoryEvents', { key: c.key, name: c.name })}
                     accessibilityRole="button"
                     accessibilityLabel={`${c.name}, ${c.upcomingCount} upcoming`}
-                    style={[styles.categoryChip, { borderColor: theme.colors.outline, backgroundColor: theme.colors.surface }]}
+                    style={[styles.categoryChip, { borderColor: palette.outlineSoft, backgroundColor: theme.colors.surface }]}
                     testID={`home-category-${c.key}`}
                   >
+                    <View style={[styles.categoryDot, { backgroundColor: coverColors(coverKind([c]))[1] }]} />
                     <Text style={styles.categoryName}>{c.name}</Text>
                     <Text style={styles.categoryCount}>{`${c.upcomingCount} upcoming`}</Text>
                   </Pressable>
@@ -107,7 +109,7 @@ export default function HomeScreen({ navigation }) {
               accessibilityLabel={`${category.label}, ${countText(category.organisationCount)}`}
               style={({ pressed }) => [
                 styles.card,
-                { borderColor: theme.colors.outline, backgroundColor: theme.colors.surface, opacity: pressed ? 0.7 : 1 },
+                { borderColor: palette.outlineSoft, backgroundColor: theme.colors.surface, opacity: pressed ? 0.85 : 1 },
               ]}
               testID={`home-card-${category.key}`}
             >
@@ -116,7 +118,7 @@ export default function HomeScreen({ navigation }) {
                 <Text style={styles.cardTitle}>{category.label}</Text>
                 <Text style={styles.cardSub}>{countText(category.organisationCount)}</Text>
               </View>
-              <MaterialCommunityIcons name="chevron-down" size={24} color={theme.colors.onSurface} />
+              <MaterialCommunityIcons name="chevron-down" size={24} color={palette.primary} />
             </Pressable>
           ))}
         </ScrollView>
@@ -128,23 +130,29 @@ export default function HomeScreen({ navigation }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, paddingBottom: 32 },
-  browseBy: { fontSize: 16, marginBottom: 10 },
+  browseBy: { fontSize: 16, fontFamily: fonts.heading, color: palette.primaryDark, marginBottom: 10 },
   badge: { position: 'absolute', top: 4, right: 4 },
-  searchBar: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginBottom: 8, padding: 10, borderWidth: 1, borderRadius: 6 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginBottom: 8, padding: 12, borderWidth: 1, borderRadius: 999 },
   switch: { paddingHorizontal: 16 },
   categoryRow: { marginBottom: 14 },
-  categoryChip: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, marginRight: 8 },
-  categoryName: { fontFamily: fonts.bold },
-  categoryCount: { fontSize: 12 },
+  categoryChip: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, marginRight: 8 },
+  categoryDot: { width: 18, height: 6, borderRadius: 3, marginBottom: 6 },
+  categoryName: { fontFamily: fonts.semibold, color: palette.primaryDark },
+  categoryCount: { fontSize: 12, color: palette.textMuted },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 4,
-    padding: 12,
+    borderRadius: 18,
+    padding: 14,
     marginBottom: 12,
+    elevation: 1,
+    shadowColor: palette.primaryDark,
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
   },
   cardText: { flex: 1, marginLeft: 14 },
-  cardTitle: { fontSize: 18, fontFamily: fonts.bold },
-  cardSub: { marginTop: 2 },
+  cardTitle: { fontSize: 18, fontFamily: fonts.heading, color: palette.primaryDark },
+  cardSub: { marginTop: 2, color: palette.textMuted },
 });
