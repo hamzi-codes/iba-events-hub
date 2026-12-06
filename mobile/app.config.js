@@ -1,4 +1,8 @@
 // Expo config. The API address is NOT here: it comes from EXPO_PUBLIC_API_URL (see src/config.js).
+
+// Filled in from the Expo project (npx eas-cli init). Needed for the Android build and for over-the-air updates.
+const EAS_PROJECT_ID = '';
+
 module.exports = {
   expo: {
     name: 'IBA Events Hub',
@@ -25,7 +29,21 @@ module.exports = {
       },
     },
     web: {
+      bundler: 'metro',
+      output: 'single',
       favicon: './assets/favicon.png',
+      name: 'IBA Events Hub',
+      shortName: 'Events Hub',
+      themeColor: '#0E2A63',
+      backgroundColor: '#F5F8FD',
     },
+    // Same app version = same native build, so merges to main can reach installed phones as an over-the-air update.
+    runtimeVersion: { policy: 'appVersion' },
+    ...(EAS_PROJECT_ID
+      ? {
+          extra: { eas: { projectId: EAS_PROJECT_ID } },
+          updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
+        }
+      : {}),
   },
 };
