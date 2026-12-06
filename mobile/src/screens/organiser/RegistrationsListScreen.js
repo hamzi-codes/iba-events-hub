@@ -8,7 +8,7 @@ import ErrorBanner from '../../components/ErrorBanner';
 import LoadingView from '../../components/LoadingView';
 import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
-import { fonts } from '../../theme/theme';
+import { fonts, palette } from '../../theme/theme';
 
 // S2-14: Registrations list (FR-REG-05). GET /events/:id/registrations?search=
 // A bar "x of capacity seats taken", a search box for names, then name and email rows.
@@ -79,8 +79,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: 16, paddingBottom: 32 },
   title: { fontFamily: fonts.bold, fontSize: 16, marginBottom: 8 },
-  bar: { padding: 10, borderRadius: 6, marginBottom: 10, fontFamily: fonts.semibold },
+  bar: { padding: 10, borderRadius: 12, marginBottom: 10, fontFamily: fonts.semibold },
   search: { marginBottom: 12 },
-  row: { borderWidth: 1, borderRadius: 4, padding: 12, marginBottom: 8 },
+  row: { borderWidth: 1, borderRadius: 14, padding: 12, marginBottom: 8 },
   name: { fontFamily: fonts.bold },
 });

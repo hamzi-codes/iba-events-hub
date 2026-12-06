@@ -10,7 +10,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import SwitchRow from '../../components/SwitchRow';
 import { useAuth } from '../../context/AuthContext';
 import useLoad from '../../hooks/useLoad';
-import { fonts } from '../../theme/theme';
+import { fonts, palette } from '../../theme/theme';
 
 // Screen 22: User detail (AUT-08, 09, ADM-02).
 // GET /admin/users/:id, then PUT /admin/users/:id/access (roles and links together) and
@@ -169,10 +169,10 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 },
   chip: { marginRight: 6, marginBottom: 6 },
   none: { fontSize: 13, marginBottom: 6 },
-  addBox: { borderWidth: 1, borderRadius: 4, padding: 12, marginBottom: 8 },
+  addBox: { borderWidth: 1, borderRadius: 14, padding: 12, marginBottom: 8 },
   activeBox: { marginTop: 8 },
   save: { marginTop: 10 },
   saveContent: { height: 46 },
-  note: { borderWidth: 1, borderRadius: 4, padding: 10, marginTop: 14 },
+  note: { borderWidth: 1, borderRadius: 14, padding: 10, marginTop: 14 },
   noteText: { fontSize: 12, textAlign: 'center' },
 });

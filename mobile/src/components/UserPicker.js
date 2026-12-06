@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Chip, HelperText, Text, TextInput, useTheme } from 'react-native-paper';
 
 import { getUsers } from '../api/admin';
-import { fonts } from '../theme/theme';
+import { fonts, palette } from '../theme/theme';
 
 // "Type an email and pick from matches" (screen 24). Chosen accounts show as chips with an x.
 // onChange receives the whole list: [{ id, fullName, email }].
@@ -64,7 +64,7 @@ export default function UserPicker({ label, hint, selected, onChange, error, tes
         value={text}
         onChangeText={setText}
         placeholder="Type a name or email"
-        placeholderTextColor="#8A919C"
+        placeholderTextColor={palette.textMuted}
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="email-address"
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   label: { marginBottom: 4, fontSize: 15 },
   chips: { flexDirection: 'row', flexWrap: 'wrap' },
   chip: { marginRight: 6, marginBottom: 6 },
-  results: { borderWidth: 1, borderRadius: 4, marginTop: 4, backgroundColor: '#FFFFFF' },
+  results: { borderWidth: 1, borderRadius: 14, marginTop: 4, backgroundColor: '#FFFFFF' },
   result: { paddingVertical: 10, paddingHorizontal: 12 },
   resultName: { fontFamily: fonts.semibold },
   resultEmail: { fontSize: 12 },

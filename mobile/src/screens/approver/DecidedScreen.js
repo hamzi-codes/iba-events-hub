@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Chip, Text, useTheme } from 'react-native-paper';
+import { Button, Text, useTheme } from 'react-native-paper';
 
 import { getDecided } from '../../api/approvals';
 import DateTimeField from '../../components/DateTimeField';
@@ -12,7 +12,8 @@ import RoleGate from '../../components/RoleGate';
 import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
 import { formatDate, toDateString } from '../../utils/dates';
-import { fonts } from '../../theme/theme';
+import { fonts, palette } from '../../theme/theme';
+import FilterChip from '../../components/FilterChip';
 
 // Screen 19: Decided events (APR-10). GET /approvals/decided?decision=&from=&to=.
 // A read-only history of past decisions, with chips for the decision and a date range.
@@ -23,9 +24,9 @@ const FILTERS = [
   { key: 'CHANGES_REQUESTED', label: 'Changes', decision: 'CHANGES_REQUESTED' },
 ];
 const DECISION_WORDS = {
-  APPROVED: { pill: 'Approved', date: 'Approved', bg: '#DDF3E4', fg: '#14502B' },
+  APPROVED: { pill: 'Approved', date: 'Approved', bg: '#E1F5F1', fg: '#0B6558' },
   REJECTED: { pill: 'Rejected', date: 'Rejected', bg: '#FCE8E6', fg: '#5C1410' },
-  CHANGES_REQUESTED: { pill: 'Changes', date: 'Changes asked', bg: '#FFE5D0', fg: '#6E3200' },
+  CHANGES_REQUESTED: { pill: 'Changes', date: 'Changes asked', bg: '#FFE8D6', fg: '#8A3B00' },
 };
 
 // Works with the shape in api/approvals.js, and falls back to history or status if the API
@@ -59,9 +60,9 @@ function Content({ navigation, route }) {
       <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
         <View style={styles.chips}>
           {FILTERS.map((item) => (
-            <Chip key={item.key} selected={filter === item.key} showSelectedOverlay onPress={() => setFilter(item.key)} style={styles.chip} testID={`decided-chip-${item.key}`}>
+            <FilterChip key={item.key} selected={filter === item.key} onPress={() => setFilter(item.key)} style={styles.chip} testID={`decided-chip-${item.key}`}>
               {item.label}
-            </Chip>
+            </FilterChip>
           ))}
         </View>
         <View style={styles.dates}>
@@ -95,7 +96,7 @@ function Content({ navigation, route }) {
         {!loading &&
           (data || []).map((item) => {
             const { decision: kind, at } = decisionOf(item);
-            const words = DECISION_WORDS[kind] || { pill: kind, date: 'Decided', bg: '#E6E8EB', fg: '#2F343A' };
+            const words = DECISION_WORDS[kind] || { pill: kind, date: 'Decided', bg: '#EAEEF5', fg: '#3A4660' };
             return (
               <Pressable
                 key={item.id}
@@ -105,7 +106,7 @@ function Content({ navigation, route }) {
                 style={({ pressed }) => [styles.row, { borderBottomColor: theme.colors.outlineVariant, opacity: pressed ? 0.6 : 1 }]}
                 testID={`decided-${item.id}`}
               >
-                <LogoTile size={44} />
+                <LogoTile size={44} name={item.organisationName} />
                 <View style={styles.text}>
                   <Text style={styles.title}>{item.title}</Text>
                   <Text style={styles.small}>{item.organisationName}</Text>
@@ -144,6 +145,6 @@ const styles = StyleSheet.create({
   text: { flex: 1, marginLeft: 12, marginRight: 8 },
   title: { fontSize: 15, fontFamily: fonts.bold },
   small: { fontSize: 12, marginTop: 1 },
-  pill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 4 },
+  pill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   pillText: { fontSize: 12, fontFamily: fonts.semibold },
 });

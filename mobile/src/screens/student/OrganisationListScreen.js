@@ -10,7 +10,7 @@ import LoadingView from '../../components/LoadingView';
 import LogoTile from '../../components/LogoTile';
 import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
-import { fonts } from '../../theme/theme';
+import { fonts, palette } from '../../theme/theme';
 
 // Screen 6: Organisation list (BRW-02). GET /organisations?category=
 // Active organisations A to Z with a letter heading. A star shows the ones you follow (Sprint 2).
@@ -58,11 +58,11 @@ export default function OrganisationListScreen({ navigation, route }) {
               accessibilityLabel={`${item.name}, ${upcomingText(item.upcomingCount)}`}
               style={({ pressed }) => [
                 styles.row,
-                { borderColor: theme.colors.outline, backgroundColor: theme.colors.surface, opacity: pressed ? 0.7 : 1 },
+                { borderColor: palette.outlineSoft, backgroundColor: theme.colors.surface, opacity: pressed ? 0.85 : 1 },
               ]}
               testID={`org-row-${item.id}`}
             >
-              <LogoTile />
+              <LogoTile name={item.name} />
               <View style={styles.rowText}>
                 <Text style={styles.name}>{item.name}</Text>
                 <Text style={styles.sub}>{upcomingText(item.upcomingCount)}</Text>
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: 16, paddingBottom: 32 },
   letter: { fontSize: 18, marginTop: 8, marginBottom: 6 },
-  row: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 4, padding: 10, marginBottom: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 16, padding: 12, marginBottom: 10 },
   rowText: { flex: 1, marginLeft: 12 },
   name: { fontSize: 16, fontFamily: fonts.bold },
   sub: { marginTop: 2, fontSize: 13 },

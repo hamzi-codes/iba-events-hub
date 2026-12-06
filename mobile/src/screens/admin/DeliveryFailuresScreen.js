@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Chip, Text, useTheme } from 'react-native-paper';
+import { Button, Text, useTheme } from 'react-native-paper';
 
 import { getDeliveryFailures, retryDelivery } from '../../api/admin';
 import EmptyState from '../../components/EmptyState';
@@ -12,6 +12,7 @@ import useLoad from '../../hooks/useLoad';
 import { formatDateTime } from '../../utils/dates';
 import { NOTIFICATION_LABELS, labelFor } from '../../utils/notificationTypes';
 import { fonts } from '../../theme/theme';
+import FilterChip from '../../components/FilterChip';
 
 // S2-21: Delivery failures (NOT-09, ADM-07). GET /admin/delivery-failures?type=&status=.
 // Email only (there is no Push chip). Filters for the status and the message type, and one row
@@ -50,19 +51,19 @@ function Content({ navigation }) {
     <View>
       <View style={styles.chips}>
         {STATUSES.map((s) => (
-          <Chip key={s.key} selected={status === s.key} onPress={() => setStatus(s.key)} style={styles.chip} testID={`status-${s.key}`}>
+          <FilterChip key={s.key} selected={status === s.key} onPress={() => setStatus(s.key)} style={styles.chip} testID={`status-${s.key}`}>
             {s.label}
-          </Chip>
+          </FilterChip>
         ))}
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.types}>
-        <Chip selected={type === ''} onPress={() => setType('')} style={styles.chip} testID="type-all">
+        <FilterChip selected={type === ''} onPress={() => setType('')} style={styles.chip} testID="type-all">
           All types
-        </Chip>
+        </FilterChip>
         {Object.keys(NOTIFICATION_LABELS).map((key) => (
-          <Chip key={key} selected={type === key} onPress={() => setType(key)} style={styles.chip} testID={`type-${key}`}>
+          <FilterChip key={key} selected={type === key} onPress={() => setType(key)} style={styles.chip} testID={`type-${key}`}>
             {NOTIFICATION_LABELS[key]}
-          </Chip>
+          </FilterChip>
         ))}
       </ScrollView>
       <ErrorBanner message={error?.message} onRetry={error ? reload : undefined} testID="failures-error" />

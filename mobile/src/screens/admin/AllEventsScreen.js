@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Chip, Searchbar, Text, useTheme } from 'react-native-paper';
+import { Searchbar, Text, useTheme } from 'react-native-paper';
 
 import { getEvents } from '../../api/admin';
 import EmptyState from '../../components/EmptyState';
@@ -13,6 +13,7 @@ import StatusPill from '../../components/StatusPill';
 import useLoad from '../../hooks/useLoad';
 import { formatDateTime } from '../../utils/dates';
 import { fonts } from '../../theme/theme';
+import FilterChip from '../../components/FilterChip';
 
 // Screen 26: All events, read-only (ADM-07). GET /admin/events?status=.
 // Search (title or organisation, on the phone) and status chips. Tap an event to see its
@@ -43,9 +44,9 @@ function Content({ navigation }) {
         <Searchbar placeholder="Search all events" value={search} onChangeText={setSearch} style={styles.search} inputStyle={styles.searchInput} testID="events-search" />
         <View style={styles.chips}>
           {FILTERS.map((f) => (
-            <Chip key={f.key} selected={filter === f.key} showSelectedOverlay onPress={() => setFilter(f.key)} style={styles.chip} testID={`events-chip-${f.key}`}>
+            <FilterChip key={f.key} selected={filter === f.key} onPress={() => setFilter(f.key)} style={styles.chip} testID={`events-chip-${f.key}`}>
               {f.label}
-            </Chip>
+            </FilterChip>
           ))}
         </View>
         <ErrorBanner message={error?.message} onRetry={error ? reload : undefined} testID="events-error" />
@@ -61,7 +62,7 @@ function Content({ navigation }) {
               style={({ pressed }) => [styles.row, { borderBottomColor: theme.colors.outlineVariant, opacity: pressed ? 0.6 : 1 }]}
               testID={`event-${ev.id}`}
             >
-              <LogoTile size={40} />
+              <LogoTile size={40} name={ev.organisationName} />
               <View style={styles.text}>
                 <Text style={styles.name}>{ev.title}</Text>
                 <Text style={styles.small}>{ev.organisationName}</Text>

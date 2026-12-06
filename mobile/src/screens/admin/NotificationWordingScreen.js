@@ -10,7 +10,8 @@ import RoleGate from '../../components/RoleGate';
 import ScreenHeader from '../../components/ScreenHeader';
 import useLoad from '../../hooks/useLoad';
 import { NOTIFICATION_LABELS, PLACEHOLDER_NAMES, renderTemplate } from '../../utils/notificationTypes';
-import { fonts } from '../../theme/theme';
+import { fonts, palette } from '../../theme/theme';
+import FilterChip from '../../components/FilterChip';
 
 // S2-22: Notification wording (ADM-08, Could). GET and PUT /admin/notification-templates.
 // Choose the message, edit the subject and text, tap a placeholder to add it at the end,
@@ -67,9 +68,9 @@ function Content({ navigation }) {
           <Text style={styles.label}>Message</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.keys}>
             {Object.keys(NOTIFICATION_LABELS).map((k) => (
-              <Chip key={k} selected={key === k} onPress={() => setKey(k)} style={styles.chip} testID={`template-${k}`}>
+              <FilterChip key={k} selected={key === k} onPress={() => setKey(k)} style={styles.chip} testID={`template-${k}`}>
                 {NOTIFICATION_LABELS[k]}
-              </Chip>
+              </FilterChip>
             ))}
           </ScrollView>
           <FormField label="Subject" value={subject} onChangeText={setSubject} onFocus={() => setField('subject')} testID="template-subject" />
@@ -122,7 +123,7 @@ const styles = StyleSheet.create({
   keys: { marginBottom: 8 },
   row: { flexDirection: 'row', flexWrap: 'wrap' },
   chip: { marginRight: 6, marginBottom: 6 },
-  preview: { borderWidth: 1, borderRadius: 6, padding: 12, marginBottom: 12 },
+  preview: { borderWidth: 1, borderRadius: 14, padding: 12, marginBottom: 12 },
   previewSubject: { fontFamily: fonts.bold, marginBottom: 4 },
   save: { marginTop: 8 },
 });
