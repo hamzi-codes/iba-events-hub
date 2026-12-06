@@ -17,5 +17,6 @@ Changes made after the Sprint 2 PRs (#22 to #47) were merged, found while checki
 | 6 Dec 2026 | New look 5 | Look only: the certificate PDF has a new design (frame, our logo mark, large name, seal, signature line). Same text, same data, same download. | Manual and test document: certificate screenshot |
 | 6 Dec 2026 | New look 6 | Home greeting and avatar, "Happening this week" row (uses the existing event search, students only) and a seats bar on event cards and Event details. Wireframe additions, no API change. | Wireframes v1.2, deviations, test document (Home checks) |
 | 6 Dec 2026 | Remove Home bell | The bell on Home is removed; the Alerts tab keeps the unread count. | Wireframes v1.2 (Home), SRS S2-09, test document (Home checks) |
+| 6 Dec 2026 | pdfkit 0.20.2 | The live API crashed on start on Vercel (ERR_REQUIRE_ESM from pdfkit 0.21, which needs fontkit 3, an ES module). Moved pdfkit back to 0.20.2, which uses fontkit 2 (works with require). Same certificate output. | Test document: deployment notes |
 
 Open questions: keep or remove the `multi.organiser.test` account (one organiser linked to two organisations, not in the SRS); rename or merge the extra Trello list "Sprint 1 Done".
