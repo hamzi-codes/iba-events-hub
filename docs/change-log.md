@@ -16,5 +16,6 @@ Changes made after the Sprint 2 PRs (#22 to #47) were merged, found while checki
 | 6 Dec 2026 | New look 4 | Look only: Alerts, My events, organisation lists, organiser, approver and admin screens, filter chips, form boxes and status pills use the new colours, rounder corners and initials tiles. No screen, role or API change. | Wireframes v1.2 (look note), manual screenshots |
 | 6 Dec 2026 | New look 5 | Look only: the certificate PDF has a new design (frame, our logo mark, large name, seal, signature line). Same text, same data, same download. | Manual and test document: certificate screenshot |
 | 6 Dec 2026 | New look 6 | Home greeting and avatar, "Happening this week" row (uses the existing event search, students only) and a seats bar on event cards and Event details. Wireframe additions, no API change. | Wireframes v1.2, deviations, test document (Home checks) |
+| 6 Dec 2026 | Remove Home bell | The bell on Home is removed; the Alerts tab keeps the unread count. | Wireframes v1.2 (Home), SRS S2-09, test document (Home checks) |
 
 Open questions: keep or remove the `multi.organiser.test` account (one organiser linked to two organisations, not in the SRS); rename or merge the extra Trello list "Sprint 1 Done".

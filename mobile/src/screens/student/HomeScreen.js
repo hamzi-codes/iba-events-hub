@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Appbar, Badge, Text, useTheme } from 'react-native-paper';
+import { Appbar, Text, useTheme } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
@@ -23,7 +23,7 @@ import { fonts, palette } from '../../theme/theme';
 
 // Screen 5: Home (BRW-01, BRW-06). GET /categories.
 // Three cards: Societies, Schools, Departments, each with the number of organisations.
-// Sprint 2 adds a search bar, a bell with the unread count, a Browse / Calendar switch (D22)
+// Sprint 2 adds a search bar, a Browse / Calendar switch (D22)
 // and a "Browse by category" row of event categories (S2-01).
 const countText = (n) => `${n} ${n === 1 ? 'organisation' : 'organisations'}`;
 
@@ -43,10 +43,10 @@ export default function HomeScreen({ navigation }) {
     [studentOnly]
   );
   const weekEvents = ((week.data && week.data.items) || []).filter((e) => e.status === 'APPROVED' && new Date(e.endAt) > new Date()).slice(0, 6);
-  const { unread, refreshUnread } = useAlerts();
+  const { refreshUnread } = useAlerts();
   const [mode, setMode] = useState('browse'); // browse | calendar
 
-  // The bell count refreshes each time Home is shown.
+  // The unread count on the Alerts tab refreshes each time Home is shown.
   useFocusEffect(
     useCallback(() => {
       refreshUnread();
@@ -57,15 +57,6 @@ export default function HomeScreen({ navigation }) {
     <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: theme.colors.background }}>
         <Appbar.Content title="IBA Events" titleStyle={{ fontFamily: fonts.heading, fontSize: 22, color: palette.primaryDark }} />
-        <View>
-          <Appbar.Action
-            icon="bell-outline"
-            onPress={() => navigation.getParent()?.navigate('Alerts')}
-            accessibilityLabel={unread > 0 ? `Alerts, ${unread} unread` : 'Alerts'}
-            testID="home-bell"
-          />
-          {unread > 0 ? <Badge style={styles.badge} size={16}>{unread}</Badge> : null}
-        </View>
       </Appbar.Header>
       <Pressable
         onPress={() => navigation.navigate('Search')}
@@ -185,7 +176,6 @@ const styles = StyleSheet.create({
   weekTitle: { fontFamily: fonts.heading, fontSize: 13, color: palette.primaryDark },
   weekDate: { fontSize: 11, color: palette.textMuted, marginTop: 4 },
   browseBy: { fontSize: 16, fontFamily: fonts.heading, color: palette.primaryDark, marginBottom: 10 },
-  badge: { position: 'absolute', top: 4, right: 4 },
   searchBar: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginBottom: 8, padding: 12, borderWidth: 1, borderRadius: 999 },
   switch: { paddingHorizontal: 16 },
   categoryRow: { marginBottom: 14 },
