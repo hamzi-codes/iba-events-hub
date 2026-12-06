@@ -2,6 +2,11 @@
 // The IBA logo and signature are placeholders.
 
 const PDFDocument = require('pdfkit');
+
+// Lets Vercel include pdfkit's font files, which it cannot see otherwise.
+require('pdfkit/standard-fonts/Helvetica');
+require('pdfkit/standard-fonts/HelveticaBold');
+require('pdfkit/standard-fonts/TimesBoldItalic');
 const { formatDate } = require('./eventRules');
 
 // IBA-EH- plus year and month plus the last 6 characters of the record id.
